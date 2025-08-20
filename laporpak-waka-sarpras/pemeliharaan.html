@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Pemeliharaan - Dashboard Waka Sarpras</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .active-indicator {
+      transition: left 300ms, width 300ms;
+    }
+    
+    .dropdown-enter {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    
+    .dropdown-enter-active {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 200ms, transform 200ms;
+    }
+    
+    .dropdown-exit {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .dropdown-exit-active {
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 200ms, transform 200ms;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+  <div class="min-h-screen">
+    <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-sm">
+      <div class="flex items-center space-x-6">
+        <img src="smk.png" alt="Logo" class="w-10 h-10 rounded-full">
+        <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+          </svg>
+        </button>
+        <div id="nav-menu"
+          class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+          <span id="active-indicator"
+            class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+          <a href="index.html" id="dashboard-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="home" class="w-5 h-5"></i><span>Dashboard</span>
+          </a>
+          <a href="inventaris.html" id="inventaris-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="package" class="w-5 h-5"></i><span>Inventaris</span>
+          </a>
+          <a href="pemeliharaan.html" id="pemeliharaan-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="tool" class="w-5 h-5"></i><span>Pemeliharaan</span>
+          </a>
+          <a href="permintaan.html" id="permintaan-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="clipboard" class="w-5 h-5"></i><span>Permintaan</span>
+          </a>
+          <a href="laporan.html" id="laporan-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="bar-chart-2" class="w-5 h-5"></i><span>Laporan</span>
+          </a>
+        </div>
+      </div>
+      <div class="flex items-center space-x-6">
+        <div class="relative">
+          <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+        </div>
+        <div class="relative">
+          <div id="profile-trigger"
+            class="flex items-center space-x-2 cursor-pointer border-2 border-gray-200 p-1 rounded-2xl hover:border-green-500 transition-colors">
+            <img src="https://placehold.co/40x40/dcfce7/16a34a?text=W" class="w-10 h-10 rounded-full" alt="User Avatar" />
+            <div>
+              <div class="text-sm font-semibold text-gray-800">Waka Sarpras</div>
+              <div class="text-xs text-gray-500">Staff</div>
+            </div>
+            <i data-feather="chevron-down" class="w-4 h-4 text-gray-500 transition-transform duration-200"></i>
+          </div>
+          
+          <!-- Dropdown Menu -->
+          <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-100">
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profil Saya</a>
+            <a href="../login.html" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 border-t border-gray-100">Keluar</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-4 md:p-8 max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Jadwal Pemeliharaan</h2>
+          <p class="text-gray-500 text-sm mt-1">
+            Atur dan pantau jadwal pemeliharaan rutin aset sekolah.
+          </p>
+        </div>
+        <div class="flex gap-3">
+          <div class="relative">
+            <input type="text" placeholder="Cari jadwal..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+            <i data-feather="search" class="absolute left-3 top-2.5 text-gray-400 w-5 h-5"></i>
+          </div>
+          <button
+            class="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-xl shadow-md hover:bg-green-700 transition-colors">
+            <i data-feather="plus" class="w-4 h-4"></i>
+            <span>Tambah Jadwal</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div class="flex justify-between items-center mb-6">
+          <div class="flex items-center space-x-2">
+            <span class="text-sm text-gray-600">Filter:</span>
+            <select class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+              <option>Semua Status</option>
+              <option>Terjadwal</option>
+              <option>Dalam Proses</option>
+              <option>Selesai</option>
+            </select>
+            <select class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+              <option>Semua Jenis</option>
+              <option>Pembersihan</option>
+              <option>Perbaikan</option>
+              <option>Pengecekan</option>
+            </select>
+          </div>
+          <div class="flex items-center space-x-2 text-sm text-gray-600">
+            <span>Total: 5 Jadwal</span>
+            <button class="p-1.5 rounded-lg hover:bg-gray-100">
+              <i data-feather="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="py-3 px-4 text-left font-semibold text-gray-600 text-sm uppercase tracking-wider">No.</th>
+                <th class="py-3 px-4 text-left font-semibold text-gray-600 text-sm uppercase tracking-wider">Aset</th>
+                <th class="py-3 px-4 text-left font-semibold text-gray-600 text-sm uppercase tracking-wider">Kode Inventaris</th>
+                <th class="py-3 px-4 text-left font-semibold text-gray-600 text-sm uppercase tracking-wider">Ruangan</th>
+                <th class="py-3 px-4 text-left font-semibold text-gray-600 text-sm uppercase tracking-wider">Tanggal</th>
+                <th class="py-3 px-4 text-left font-semibold text-gray-600 text-sm uppercase tracking-wider">Jenis Pemeliharaan</th>
+                <th class="py-3 px-4 text-left font-semibold text-gray-600 text-sm uppercase tracking-wider">Status</th>
+                <th class="py-3 px-4 text-left font-semibold text-gray-600 text-sm uppercase tracking-wider">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="maintenance-table-body" class="divide-y divide-gray-200 text-gray-800">
+              <!-- Data will be inserted here by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-200">
+          <div class="text-sm text-gray-600">
+            Menampilkan 1-5 dari 5 entri
+          </div>
+          <div class="flex space-x-2">
+            <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-50" disabled>
+              Sebelumnya
+            </button>
+            <button class="px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700">
+              1
+            </button>
+            <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-50" disabled>
+              Selanjutnya
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Navbar logic
+      const navLinks = document.querySelectorAll('#nav-menu a');
+      const activeIndicator = document.getElementById('active-indicator');
+      const navMenu = document.getElementById('nav-menu');
+      const hamburgerBtn = document.getElementById('hamburger-btn');
+      const currentPage = 'pemeliharaan.html';
+      
+      // Profile dropdown logic
+      const profileTrigger = document.getElementById('profile-trigger');
+      const profileDropdown = document.getElementById('profile-dropdown');
+      const profileChevron = profileTrigger.querySelector('i[data-feather="chevron-down"]');
+
+      function moveIndicator(targetElement) {
+        if (!targetElement) return;
+        const menuRect = navMenu.getBoundingClientRect();
+        const targetRect = targetElement.getBoundingClientRect();
+        const newLeft = targetRect.left - menuRect.left;
+        const newWidth = targetRect.width;
+        activeIndicator.style.left = newLeft + 'px';
+        activeIndicator.style.width = newWidth + 'px';
+      }
+
+      function setActive(targetElement) {
+        navLinks.forEach(link => {
+          link.classList.remove('text-white', 'font-semibold', 'bg-green-500');
+          link.classList.add('text-gray-500', 'hover:text-gray-900');
+        });
+        if (targetElement) {
+          targetElement.classList.add('text-white', 'font-semibold', 'bg-green-500');
+          targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+        }
+      }
+
+      const initialActiveButton = document.querySelector(`a[href="${currentPage}"]`);
+      if (initialActiveButton) {
+        if (window.innerWidth >= 1024) {
+          moveIndicator(initialActiveButton);
+        }
+        setActive(initialActiveButton);
+      }
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', function (event) {
+          if (window.innerWidth >= 1024) {
+            moveIndicator(this);
+            setActive(this);
+          }
+          navMenu.classList.add('hidden');
+        });
+      });
+
+      hamburgerBtn.addEventListener('click', function () {
+        navMenu.classList.toggle('hidden');
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1024) {
+          navMenu.classList.remove('hidden');
+          const currentActiveButton = document.querySelector(`a[href="${currentPage}"]`);
+          if (currentActiveButton) {
+            moveIndicator(currentActiveButton);
+          }
+        } else {
+          navMenu.classList.add('hidden');
+        }
+      });
+      
+      // Toggle profile dropdown
+      profileTrigger.addEventListener('click', function() {
+        profileDropdown.classList.toggle('hidden');
+        const isExpanded = profileDropdown.classList.contains('hidden');
+        profileChevron.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+      
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(event) {
+        if (!profileTrigger.contains(event.target) && !profileDropdown.contains(event.target)) {
+          profileDropdown.classList.add('hidden');
+          profileChevron.style.transform = 'rotate(0deg)';
+        }
+      });
+
+      feather.replace();
+
+      // Dummy Data for Maintenance Schedule
+      const maintenanceData = [
+        { no: 1, asset: 'Jaringan Internet', code: 'SMK-NET-001', room: 'Seluruh Gedung', date: '15/08/2025', type: 'Pengecekan Bulanan', status: 'Terjadwal' },
+        { no: 2, asset: 'AC Ruang Guru', code: 'SMK-AC-002', room: 'Ruang Guru', date: '20/08/2025', type: 'Pembersihan Filter', status: 'Terjadwal' },
+        { no: 3, asset: 'Proyektor', code: 'SMK-PJ-006', room: 'Ruang 11 IPA 1', date: '22/08/2025', type: 'Kalibrasi & Cek Lampu', status: 'Terjadwal' },
+        { no: 4, asset: 'Pembersihan Gedung', code: '-', room: 'Seluruh Ruangan', date: '25/08/2025', type: 'Kebersihan Umum', status: 'Terjadwal' },
+        { no: 5, asset: 'Komputer Lab', code: 'SMK-PC-015', room: 'Lab Komputer', date: '28/08/2025', type: 'Pengecekan Software', status: 'Terjadwal' },
+      ];
+
+      // Render Maintenance Table
+      const tableBody = document.getElementById('maintenance-table-body');
+      function renderTable(data) {
+        tableBody.innerHTML = '';
+        data.forEach((item) => {
+          let statusColor, statusBg;
+          if (item.status === 'Terjadwal') {
+            statusColor = 'text-blue-800';
+            statusBg = 'bg-blue-100';
+          } else if (item.status === 'Selesai') {
+            statusColor = 'text-green-800';
+            statusBg = 'bg-green-100';
+          } else {
+            statusColor = 'text-red-800';
+            statusBg = 'bg-red-100';
+          }
+          
+          const row = document.createElement('tr');
+          row.className = 'hover:bg-gray-50 transition-colors';
+          row.innerHTML = `
+            <td class="py-4 px-4 whitespace-nowrap text-sm">${item.no}</td>
+            <td class="py-4 px-4 whitespace-nowrap">
+              <div class="font-medium text-gray-900">${item.asset}</div>
+            </td>
+            <td class="py-4 px-4 whitespace-nowrap text-sm text-gray-500">${item.code}</td>
+            <td class="py-4 px-4 whitespace-nowrap text-sm text-gray-500">${item.room}</td>
+            <td class="py-4 px-4 whitespace-nowrap">
+              <div class="flex items-center">
+                <i data-feather="calendar" class="w-4 h-4 mr-1 text-gray-400"></i>
+                <span class="text-sm">${item.date}</span>
+              </div>
+            </td>
+            <td class="py-4 px-4 whitespace-nowrap text-sm text-gray-500">${item.type}</td>
+            <td class="py-4 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-medium ${statusColor} ${statusBg}">
+                ${item.status}
+              </span>
+            </td>
+            <td class="py-4 px-4 whitespace-nowrap text-right text-sm font-medium">
+              <button class="text-green-600 hover:text-green-900 mr-3" title="Edit">
+                <i data-feather="edit" class="w-4 h-4"></i>
+              </button>
+              <button class="text-red-600 hover:text-red-900" title="Hapus">
+                <i data-feather="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          `;
+          tableBody.appendChild(row);
+        });
+        feather.replace();
+      }
+
+      renderTable(maintenanceData);
+    });
+  </script>
+</body>
+
+</html>

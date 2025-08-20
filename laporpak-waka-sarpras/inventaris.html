@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventaris - Dashboard Waka Sarpras</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .active-indicator {
+      transition: left 300ms, width 300ms;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .5;
+      }
+    }
+
+    .animate-pulse-slow {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    .dropdown-menu {
+      transition: all 0.3s ease;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+    }
+    
+    .dropdown-menu.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+  <div class="min-h-screen">
+    <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-sm">
+      <div class="flex items-center space-x-6">
+        <img src="smk.png" alt="Logo" class="w-10 h-10 rounded-full">
+
+        <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+          </svg>
+        </button>
+
+        <div id="nav-menu"
+          class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+          <span id="active-indicator"
+            class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+          <a href="index.html" id="dashboard-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="home" class="w-5 h-5"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="inventaris.html" id="inventaris-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="package" class="w-5 h-5"></i>
+            <span>Inventaris</span>
+          </a>
+          <a href="pemeliharaan.html" id="pemeliharaan-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="tool" class="w-5 h-5"></i>
+            <span>Pemeliharaan</span>
+          </a>
+          <a href="permintaan.html" id="permintaan-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="clipboard" class="w-5 h-5"></i>
+            <span>Permintaan</span>
+          </a>
+          <a href="laporan.html" id="laporan-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+            <span>Laporan</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-6">
+        <div class="relative cursor-pointer">
+          <svg class="h-6 w-6 text-gray-400 hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+        </div>
+        <div id="profile-trigger"
+          class="flex items-center space-x-2 cursor-pointer border-2 border-gray-200 p-1 rounded-2xl hover:border-green-500 transition-colors relative">
+          <img src="https://placehold.co/40x40/dcfce7/16a34a?text=W" class="w-10 h-10 rounded-full" alt="User Avatar" />
+          <div>
+            <div class="text-sm font-semibold text-gray-800">Waka Sarpras</div>
+            <div class="text-xs text-gray-500">Staff</div>
+          </div>
+          
+          <!-- Dropdown Menu -->
+          <div id="profile-dropdown" class="dropdown-menu absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50 border border-gray-100">
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2">
+              <i data-feather="user" class="w-4 h-4"></i>
+              <span>Profil Saya</span>
+            </a>
+            <div class="border-t border-gray-200 my-1"></div>
+            <a href="../login.html" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center space-x-2">
+              <i data-feather="log-out" class="w-4 h-4"></i>
+              <span>Keluar</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-4 md:p-8 max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div class="flex-1">
+          <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Daftar Inventaris Sekolah</h2>
+          <p class="text-gray-500 mt-1">
+            Kelola dan pantau semua aset sarana dan prasarana sekolah.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+          <button
+            class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow-sm transition-colors">
+            <i data-feather="plus" class="w-4 h-4"></i>
+            <span>Tambah Inventaris</span>
+          </button>
+          <button
+            class="flex items-center justify-center space-x-2 px-4 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg shadow-sm transition-colors">
+            <i data-feather="upload" class="w-4 h-4"></i>
+            <span>Import CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:space-x-4 space-y-4 md:space-y-0">
+          <div class="relative flex-1">
+            <input type="text" id="search-input" placeholder="Cari inventaris..."
+              class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent placeholder-gray-400">
+            <i data-feather="search" class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-gray-600 text-sm whitespace-nowrap">Filter:</span>
+            <select id="status-filter"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-2.5">
+              <option value="all">Semua Status</option>
+              <option value="Baik">Baik</option>
+              <option value="Perbaikan">Perbaikan</option>
+              <option value="Rusak">Rusak</option>
+            </select>
+            <select id="ruangan-filter"
+              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-2.5">
+              <option value="all">Semua Ruangan</option>
+              <option value="Ruang 12 IPA 2">Ruang 12 IPA 2</option>
+              <option value="Ruang Guru">Ruang Guru</option>
+              <option value="Perpustakaan">Perpustakaan</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Aset</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kode Inventaris</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ruangan</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Pembelian</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="bg-white divide-y divide-gray-200">
+              <!-- Data akan diisi oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row justify-between items-center mt-6 px-2">
+          <div class="text-sm text-gray-500 mb-4 sm:mb-0">
+            Menampilkan <span id="start-item" class="font-medium">1</span> sampai <span id="end-item" class="font-medium">10</span> dari <span
+              id="total-items" class="font-medium">1250</span> entri
+          </div>
+          <div class="flex space-x-1">
+            <button class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+              <i data-feather="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button class="px-3.5 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">1</button>
+            <button class="px-3.5 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">2</button>
+            <button class="px-3.5 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">3</button>
+            <button class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+              <i data-feather="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Navbar logic
+      const navLinks = document.querySelectorAll('#nav-menu a');
+      const activeIndicator = document.getElementById('active-indicator');
+      const navMenu = document.getElementById('nav-menu');
+      const hamburgerBtn = document.getElementById('hamburger-btn');
+      const currentPage = 'inventaris.html';
+
+      function moveIndicator(targetElement) {
+        if (!targetElement) return;
+        const menuRect = navMenu.getBoundingClientRect();
+        const targetRect = targetElement.getBoundingClientRect();
+        const newLeft = targetRect.left - menuRect.left;
+        const newWidth = targetRect.width;
+        activeIndicator.style.left = newLeft + 'px';
+        activeIndicator.style.width = newWidth + 'px';
+      }
+
+      function setActive(targetElement) {
+        navLinks.forEach(link => {
+          link.classList.remove('text-white', 'font-semibold', 'bg-green-500');
+          link.classList.add('text-gray-500', 'hover:text-gray-900');
+        });
+        if (targetElement) {
+          targetElement.classList.add('text-white', 'font-semibold', 'bg-green-500');
+          targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+        }
+      }
+
+      const initialActiveButton = document.querySelector(`a[href="${currentPage}"]`);
+      if (initialActiveButton) {
+        if (window.innerWidth >= 1024) {
+          moveIndicator(initialActiveButton);
+        }
+        setActive(initialActiveButton);
+      }
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', function (event) {
+          if (window.innerWidth >= 1024) {
+            moveIndicator(this);
+            setActive(this);
+          }
+          navMenu.classList.add('hidden');
+        });
+      });
+
+      hamburgerBtn.addEventListener('click', function () {
+        navMenu.classList.toggle('hidden');
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1024) {
+          navMenu.classList.remove('hidden');
+          const currentActiveButton = document.querySelector(`a[href="${currentPage}"]`);
+          if (currentActiveButton) {
+            moveIndicator(currentActiveButton);
+          }
+        } else {
+          navMenu.classList.add('hidden');
+        }
+      });
+
+      // Profile dropdown logic
+      const profileTrigger = document.getElementById('profile-trigger');
+      const profileDropdown = document.getElementById('profile-dropdown');
+
+      profileTrigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        profileDropdown.classList.toggle('show');
+      });
+
+      document.addEventListener('click', function() {
+        profileDropdown.classList.remove('show');
+      });
+
+      feather.replace();
+
+      // Dummy Data for Inventory
+      const inventoryData = [
+        { no: 1, name: 'Komputer Desktop', code: 'SMK-PC-001', room: 'Lab Komputer', purchaseDate: '10/01/2023', status: 'Baik' },
+        { no: 2, name: 'Proyektor Epson', code: 'SMK-PJ-005', room: 'Ruang 12 IPA 2', purchaseDate: '05/03/2022', status: 'Perbaikan' },
+        { no: 3, name: 'Meja Siswa', code: 'SMK-MEJ-020', room: 'Ruang 10 IPS 1', purchaseDate: '20/07/2020', status: 'Baik' },
+        { no: 4, name: 'Kursi Siswa', code: 'SMK-KRS-050', room: 'Ruang 10 IPS 1', purchaseDate: '20/07/2020', status: 'Rusak' },
+        { no: 5, name: 'AC Daikin', code: 'SMK-AC-002', room: 'Ruang Guru', purchaseDate: '15/05/2021', status: 'Baik' },
+        { no: 6, name: 'Papan Tulis Interaktif', code: 'SMK-PTI-003', room: 'Ruang 11 IPS 3', purchaseDate: '22/02/2023', status: 'Baik' },
+        { no: 7, name: 'Proyektor Epson', code: 'SMK-PJ-006', room: 'Ruang 11 IPA 1', purchaseDate: '05/03/2022', status: 'Baik' },
+        { no: 8, name: 'Laptop Asus', code: 'SMK-LT-010', room: 'Ruang Lab Bahasa', purchaseDate: '12/11/2022', status: 'Baik' },
+        { no: 9, name: 'Kursi Kantor', code: 'SMK-KKT-003', room: 'Ruang TU', purchaseDate: '01/01/2023', status: 'Baik' },
+        { no: 10, name: 'Proyektor Epson', code: 'SMK-PJ-007', room: 'Perpustakaan', purchaseDate: '05/03/2022', status: 'Perbaikan' },
+      ];
+
+      // Render Inventory Table
+      const tableBody = document.getElementById('inventory-table-body');
+      function renderTable(data) {
+        tableBody.innerHTML = ''; // Clear existing rows
+        data.forEach((item, index) => {
+          const statusColor = item.status === 'Baik' ? 'bg-green-100 text-green-800' : 
+                            (item.status === 'Rusak' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800');
+          const row = document.createElement('tr');
+          row.className = 'hover:bg-gray-50 transition-colors';
+          row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                          <div class="text-sm font-medium text-gray-900">${item.name}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.code}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.room}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.purchaseDate}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-medium ${statusColor}">${item.status}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button class="text-blue-600 hover:text-blue-900 mr-4">
+                              <i data-feather="edit" class="w-4 h-4"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-900">
+                              <i data-feather="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    `;
+          tableBody.appendChild(row);
+        });
+        feather.replace();
+      }
+
+      renderTable(inventoryData);
+
+      // Add Filter and Search functionality (simplified for this example)
+      const searchInput = document.getElementById('search-input');
+      const statusFilter = document.getElementById('status-filter');
+      const ruanganFilter = document.getElementById('ruangan-filter');
+
+      function filterAndSearch() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const selectedStatus = statusFilter.value;
+        const selectedRuangan = ruanganFilter.value;
+
+        const filteredData = inventoryData.filter(item => {
+          const matchesSearch = item.name.toLowerCase().includes(searchTerm) || item.code.toLowerCase().includes(searchTerm);
+          const matchesStatus = selectedStatus === 'all' || item.status === selectedStatus;
+          const matchesRuangan = selectedRuangan === 'all' || item.room === selectedRuangan;
+          return matchesSearch && matchesStatus && matchesRuangan;
+        });
+        renderTable(filteredData);
+      }
+
+      searchInput.addEventListener('input', filterAndSearch);
+      statusFilter.addEventListener('change', filterAndSearch);
+      ruanganFilter.addEventListener('change', filterAndSearch);
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Siswa - TEFA Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7fa;
+            color: #1f2937;
+        }
+
+        /* Navigation */
+        nav {
+            background: linear-gradient(to right, #ffffff, #f8fafc);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-link {
+            transition: all 0.3s ease;
+            border-radius: 9999px;
+            padding: 0.5rem 1rem;
+        }
+
+        .nav-link:hover {
+            background-color: #e6f3ea;
+            color: #15803d;
+        }
+
+        .active-nav {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .active-indicator {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 2px;
+            bottom: 0;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-card {
+            border-left: 4px solid;
+            padding: 1.5rem;
+        }
+
+        .stats-card:nth-child(1) {
+            border-left-color: #3b82f6;
+        }
+
+        .stats-card:nth-child(2) {
+            border-left-color: #22c55e;
+        }
+
+        .stats-card:nth-child(3) {
+            border-left-color: #f59e0b;
+        }
+
+        .stats-card:nth-child(4) {
+            border-left-color: #8b5cf6;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-needs-attention {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-excellent {
+            background-color: #e0f2fe;
+            color: #075985;
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Progress Ring */
+        .progress-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .progress-ring-bg {
+            stroke: #e5e7eb;
+        }
+
+        .progress-ring-fill {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        /* Search and Filter */
+        .search-container {
+            transition: all 0.3s ease;
+        }
+
+        .search-container:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 1023px) {
+            .nav-menu {
+                transition: all 0.3s ease;
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+
+            .nav-menu.open {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Enhanced Modal Styles */
+        .modal {
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-container {
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            max-width: 800px;
+            width: 90%;
+        }
+
+        .modal.active .modal-container {
+            transform: scale(1);
+        }
+
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .skill-item {
+            transition: all 0.3s ease;
+        }
+
+        .skill-item:hover {
+            transform: translateX(4px);
+        }
+
+        .modal-tab {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-tab.active {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .chart-bar {
+            width: 30px;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.5s ease;
+        }
+
+        .project-timeline {
+            position: relative;
+        }
+
+        .project-timeline::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e5e7eb;
+        }
+
+        .student-avatar {
+            transition: all 0.3s ease;
+        }
+
+        .student-avatar:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div class="min-h-screen">
+        <!-- Navigation -->
+        <nav class="flex items-center justify-between px-6 py-4 bg-white">
+            <div class="flex items-center space-x-6">
+                <img src="images/image.jpg" alt="SMK Logo" class="h-12 w-12 rounded-full">
+                <div class="hidden lg:block">
+                    <h1 class="text-xl font-bold text-gray-900">TEFA</h1>
+                    <p class="text-sm text-gray-600">SMKN 2 KARANGANYAR</p>
+                </div>
+
+                <button id="hamburger-btn" class="lg:hidden text-gray-600 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 极 12h16m-7 6h7" />
+                    </svg>
+                </button>
+
+                <div id="nav-menu"
+                    class="absolute lg:static top-16 left-0 right-0 lg:flex lg:items-center lg:space-x-4 bg-white lg:bg-transparent shadow-lg lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-3 lg:space-y-0 nav-menu">
+                    <span id="active-indicator" class="hidden lg:block absolute bg-green-500 active-indicator"></span>
+                    <a href="dashboard_guru_tefa.html" id="dashboard-btn"
+                        class="nav-link flex items-center space-x-2 text-gray-600 hover:text-gray-900">
+                        <i data-feather="home" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="manajemen_proyek.html" id="proyek-btn"
+                        class="nav-link flex items-center space-x-2 text-gray-600 hover:text-gray-900">
+                        <i data-feather="folder" class="w-5 h-5"></i>
+                        <span>Manajemen Proyek</span>
+                    </a>
+                    <a href="manajemen_siswa.html" id="siswa-btn"
+                        class="nav-link active-nav flex items-center space-x-2">
+                        <i data-feather="users" class="w-5 h-5"></i>
+                        <span>Manajemen Siswa</span>
+                    </a>
+                    <a href="laporan_keuangan.html" id="keuangan-btn"
+                        class="nav-link flex items-center space-x-2 text-gray-600 hover:text-gray-900">
+                        <i data-feather="dollar-sign" class="w-5 h-5"></i>
+                        <span>Laporan Keuangan</span>
+                    </a>
+                    <a href="#" onclick="redirectToIndex()"
+                        class="nav-link flex items-center space-x-2 text-gray-600 hover:text-gray-900">
+                        <i data-feather="log-out" class="w-5 h-5"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button class="relative text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                    <i data-feather="bell" class="w-6 h-6"></i>
+                    <span
+                        class="absolute top-0 right-0 block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
+                </button>
+                <div class="flex items-center space-x-3 border-2 border-gray-200 p-1.5 rounded-full">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Fathimah" alt="Fathimah"
+                        class="rounded-full h-10 w-10">
+                    <div class="hidden sm:block">
+                        <p class="text-sm font-semibold text-gray-900">Ibu Fathimah</p>
+                        <p class="text-xs text-gray-500">Guru TEFA RPL</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-6 md:p-10 space-y-8">
+            <!-- Header Section -->
+            <div
+                class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0 fade-in">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Manajemen Siswa</h1>
+                    <p class="text-base text-gray-600 mt-2">Pantau kinerja dan progres siswa dalam proyek Teaching
+                        Factory.</p>
+                </div>
+                <div class="flex items-center space-x-3 w-full md:w-auto">
+                    <button
+                        class="flex items-center space-x-2 bg-green-600 text-white font-semibold py-2.5 px-5 rounded-full hover:bg-green-700 transition-colors w-full justify-center md:w-auto">
+                        <i data-feather="user-plus" class="w-5 h-5"></i>
+                        <span>Tambah Siswa</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="card stats-card border-blue-500 fade-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-600 font-medium">Total Siswa</p>
+                            <h3 class="text-3xl font-bold text-gray-900 mt-1">20</h3>
+                            <p class="text-xs text-green-600 mt-2 flex items-center">
+                                <i data-feather="trending-up" class="w-4 h-4 mr-1"></i>
+                                <span>+5 dari periode lalu</span>
+                            </p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <i data-feather="users" class="w-6 h-6 text-blue-600"></i>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="card stats-card border-green-500 fade-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-600 font-medium">Siswa Aktif</p>
+                            <h3 class="text-3xl font-bold text-gray-900 mt-1">15</h3>
+                            <p class="text-xs text-green-600 mt-2 flex items-center">
+                                <i data-feather="check-circle" class="w-4 h-4 mr-1"></i>
+                                <span>Terlibat dalam proyek</span>
+                            </p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <i data-feather="activity" class="w-6 h-6 text-green-600"></i>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="card stats-card border-yellow-500 fade-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-600 font-medium">Perlu Perhatian</p>
+                            <h3 class="text-3xl font-bold text-gray-900 mt-1">3</h3>
+                            <p class="text-xs text-yellow-600 mt-2 flex items-center">
+                                <i data-feather="alert-triangle" class="w-4 h-4 mr-1"></i>
+                                <span>Kinerja menurun</span>
+                            </p>
+                        </div>
+                        <div class="bg-yellow-100 p-3 rounded-full">
+                            <i data-feather="alert-circle" class="w-6 h-6 text-yellow-600"></i>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="card stats-card border-purple-500 fade-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-600 font-medium">Performa Unggul</p>
+                            <h3 class="text-3xl font-bold text-gray-900 mt-1">8</h3>
+                            <p class="text-xs text-blue-600 mt-2 flex items-center">
+                                <i data-feather="award" class="w-4 h-4 mr-1"></i>
+                                <span>Tugas selesai tepat waktu</span>
+                            </p>
+                        </div>
+                        <div class="bg-purple-100 p-3 rounded-full">
+                            <i data-feather="star" class="w-6 h-6 text-purple-600"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div
+                class="card p-4 flex flex-col md:flex-row items-center space-y-4 md:space-y-极 md:space-x-4 search-container fade-in">
+                <div class="relative flex-1 w-full">
+                    <i data-feather="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5"></i>
+                    <input type="text" placeholder="Cari siswa berdasarkan nama, kelas, atau status..."
+                        class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-green-500 transition-all">
+                </div>
+                <div class="relative w-full md:w-auto">
+                    <select
+                        class="w-full py-3 px-4 border border-gray-200 rounded-full appearance-none focus:outline-none focus:ring-2 focus:ring-green-500 transition-all">
+                        <option value="">Semua Status</option>
+                        <option value="active">Aktif</option>
+                        <option value="needs-attention">Perlu Perhatian</option>
+                        <option value="excellent">Unggul</option>
+                    </select>
+                    <i data-feather="chevron-down"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                </div>
+                <button
+                    class="flex items-center space-x-2 text-gray-600 hover:text-gray-900 p-3 rounded-full hover:bg-gray-100 transition-colors">
+                    <i data-feather="filter" class="w-5 h-5"></i>
+                    <span class="hidden md:block">Filter Lainnya</span>
+                </button>
+            </div>
+
+            <!-- Student Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Student Card 1 -->
+                <div class="card p-6 border border-gray-200 fade-in"
+                    data-student='{"name":"Rian Pratama", "class":"XII RPL A", "status":"excellent", "description":"Kontribusi utama pada proyek Aplikasi POS Kantin Sekolah.", "performance":90, "projects":2, "attendance":95, "details":"Siswa berprestasi dengan keterampilan coding yang baik. Telah menyelesaikan 5 tugas utama di proyek saat ini.", "skills":["JavaScript", "React", "Node.js", "MongoDB"], "projects_detail":[{"name":"Aplikasi POS Kantin", "progress":90, "role":"Frontend Developer", "deadline":"15 Des 2025"}, {"name":"Website E-Commerce", "progress":100, "role":"Fullstack Developer", "deadline":"30 Okt 2025"}], "contact":{"email":"rian@smkn2karanganyar.sch.id", "phone":"081234567890"}}'>
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Rian" alt="Rian"
+                                class="rounded-full h-12 w-12">
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-900">Rian Pratama</h4>
+                                <p class="text-sm text-gray-600">Kelas XII RPL A</p>
+                            </div>
+                        </div>
+                        <span class="status-badge status-excellent">Unggul</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Kontribusi utama pada proyek Aplikasi POS Kantin Sekolah.</p>
+                    <div class="mb-4">
+                        <p class="text-sm font-medium text-gray-700 mb-2">Performa</p>
+                        <svg class="w-16 h-16" viewBox="0 0 36 36">
+                            <path class="progress-ring-bg" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e5e7eb" stroke-width="3" />
+                            <path class="progress-ring-fill" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 极 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#3b82f6" stroke-width="3"
+                                stroke-dasharray="90, 100" />
+                        </svg>
+                        <p class="text-xs text-gray-极 mt-2">90% Tugas Selesai</p>
+                    </div>
+                    <div class="flex flex-wrap items-center text-xs text-gray-600 gap-3">
+                        <div class="flex items-center">
+                            <i data-feather="briefcase" class="w-4 h-4 mr-1 text-gray-400"></i>
+                            <span>2 Proyek</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i data-feather="clock" class="w-4 h-4极 mr-1 text-gray-400"></i>
+                            <span>95% Kehadiran</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex space-x-2">
+                        <button
+                            class="detail-btn flex-1 bg-blue-50 text-blue-700 py-2 rounded-full text-sm font-medium hover:bg-blue-100 transition-colors">
+                            Lihat Detail
+                        </button>
+                        <button class="bg-gray-100 text-gray-700 p-2 rounded-full hover:bg-gray-200 transition-colors">
+                            <i data-feather="more-vertical" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Card 2 -->
+                <div class="card p-6 border border-gray-200 fade-in"
+                    data-student='{"name":"Siti Nurhaliza", "class":"XII RPL B", "status":"active", "description":"Bekerja pada Website E-Commerce Kriya Batik.", "performance":80, "projects":1, "attendance":90, "details":"Siswa aktif dengan kemampuan desain UI/UX yang menonjol. Sedang mengerjakan fitur checkout.", "skills":["UI/UX Design", "HTML/CSS", "Figma", "Photoshop"], "projects_detail":[{"name":"Website E-Commerce", "progress":80, "role":"UI Designer", "deadline":"30 Okt 2025"}], "contact":{"email":"siti@smkn2karanganyar.sch.id", "phone":"081234567891"}}'>
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Siti" alt="Siti"
+                                class="rounded-full h-12 w-12">
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-900">Siti Nurhaliza</h4>
+                                <p class="text-sm text极 gray-600">Kelas XII RPL B</p>
+                            </div>
+                        </div>
+                        <span class="status-badge status-active">Aktif</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Bekerja pada Website E-Commerce Kriya Batik.</p>
+                    <div class="mb-4">
+                        <p class="text-sm font-medium text-gray-700 mb-2">Performa</p>
+                        <svg class="w-16 h-16" viewBox="0 0 36 36">
+                            <path class="progress-ring-bg" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e5e7eb" stroke-width极="3" />
+                            <path class="progress-ring-fill" d="M极 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#22c55e" stroke-width="3"
+                                stroke-dasharray="80, 100" />
+                        </svg>
+                        <p class="text-xs text-gray-500 mt-2">80% Tugas Selesai</p>
+                    </div>
+                    <div class="flex flex-wrap items-center text-xs text-gray-600 gap-3">
+                        <div class="flex items-center">
+                            <i data-feather="briefcase" class="w-4 h-4 mr-1 text-gray-400"></i>
+                            <span>1 Proyek</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i data-feather="clock" class="w-4 h-4 mr-1 text-gray-400"></i>
+                            <span>90% Kehadiran</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex space-x-2">
+                        <button
+                            class="detail-btn flex-1 bg-green-50 text-green-700 py-2 rounded-full text-sm font-medium hover:bg-green-100 transition-colors">
+                            Lihat Detail
+                        </button>
+                        <button class="bg-gray-100 text-gray-700 p-2 rounded-full hover:bg-gray-200 transition-colors">
+                            <i data-feather="more-vertical" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Card 3 -->
+                <div class="card p-6 border border-gray-200 fade-in"
+                    data-student='{"name":"Adi Nugroho", "class":"XII RPL A", "status":"needs-attention", "description":"Kesulitan pada tugas integrasi API di proyek absensi.", "performance":50, "projects":1, "attendance":85, "details":"Siswa ini memerlukan bantuan tambahan pada pemrograman backend. Telah mengikuti 3 sesi tutoring.", "skills":["HTML/CSS", "JavaScript Basic", "PHP Basic"], "projects_detail":[{"name":"Sistem Absensi", "progress":50, "role":"Backend Assistant", "deadline":"10 Agu 2025"}], "contact":{"email":"adi@smkn2karanganyar.sch.id", "phone":"081234567892"}}'>
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Adi" alt="Adi"
+                                class="rounded-full h-12 w-12">
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-900">Adi Nugroho</极>
+                                    <p class="text-sm text-gray-600">Kelas XII RPL A</p>
+                            </div>
+                        </div>
+                        <span class="status-badge status-needs-attention">Perlu Perhatian</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Kesulitan pada tugas integrasi API di proyek absensi.</p>
+                    <div class="mb-4">
+                        <p class="text-sm font-medium text-gray-700 mb-2">Performa</p>
+                        <svg class="w-16 h-16" viewBox="0 0 36 36">
+                            <path class="progress-ring-bg" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e5e7eb" stroke-width="3" />
+                            <path class="progress-ring-fill" d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 极 -31.831" fill="none" stroke="#f59e0b" stroke-width="3"
+                                stroke-dasharray="50, 100" />
+                            </极>
+                            <p class="text-xs text-gray-500 mt-2">50% Tugas Selesai</p>
+                    </div>
+                    <div class="flex flex-wrap items-center text-xs text-gray-600 gap-3">
+                        <div class="flex items-center">
+                            <i data-feather="briefcase" class="w-4 h-4 mr-1 text-gray-400"></i>
+                            <span>1 Proyek</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i data-feather="clock" class="w-4 h-4 mr-1 text-gray-400"></i>
+                            <span>85% Kehadiran</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex space-x-2">
+                        <button
+                            class="detail-btn flex-1 bg-yellow-50 text-yellow-700 py-2 rounded-full text-sm font-medium hover:bg-yellow-100 transition-colors">
+                            Bantu
+                        </button>
+                        <button class="bg-gray-100 text-gray-700 p-2 rounded-full hover:bg-gray-200 transition-colors">
+                            <i data-feather="more-vertical" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex justify-center items-center space-x-2 mt-8 fade-in">
+                <button
+                    class="p-2 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors">
+                    <i data-feather="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <button
+                    class="w-10 h-10 rounded-full bg-green-600 text-white font-medium hover:bg-green-700 transition-colors">1</button>
+                <button
+                    class="w-10 h-10 rounded-full border border-gray-200 text-gray-700极 hover:bg-gray-100 font-medium transition-colors">2</button>
+                <button
+                    class="w-10 h-10 rounded-full border border-gray-200 text-gray-700 hover:bg-gray-100 font-medium transition-colors">3</button>
+                <button
+                    class="p-2 rounded-full极 border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors">
+                    <i data-feather="chevron-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Enhanced Student Modal -->
+        <div id="studentModal"
+            class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
+            <div class="modal-container bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+                <div class="modal-content overflow-y-auto max-h-[88vh]">
+                    <!-- Modal Header -->
+                    <div
+                        class="sticky top-0 bg-white border-b border-gray-200 p-6 flex justify-between items-center z-10">
+                        <div class="flex items-center space-x-4">
+                            <img id="modalAvatar" src="" alt="Student Avatar"
+                                class="student-avatar rounded-full h-16 w-16">
+                            <div>
+                                <h2 id="modalName" class="text-2xl font-bold text-gray-900"></h2>
+                                <div class="flex items-center mt-2 space-x-4">
+                                    <span id="modalStatus" class="status-badge"></span>
+                                    <p id="modalClass" class="text-sm text-gray-600"></p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="modal-close text-gray-400 hover:text-gray-600 transition-colors">
+                            <i data-feather="x" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="p-6">
+                        <!-- Tabs Navigation -->
+                        <div class="flex border-b border-gray-200 mb-6">
+                            <button data-tab="overview" class="modal-tab active mr-4">Overview</button>
+                            <button data-tab="projects" class="modal-tab mr-4">Proyek</button>
+                            <button data-tab="skills" class="modal-tab mr-4">Keahlian</button>
+                            <button data-tab="contact" class="modal-tab">Kontak</button>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div id="tabContent">
+                            <!-- Overview Tab -->
+                            <div data-tab-content="overview" class="tab-pane active">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="flex items-center mb-2">
+                                            <i data-feather="trending-up" class="w-5 h-5 text-gray-500 mr-2"></i>
+                                            <p class="text-sm font-medium text-gray-700">Performa</p>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <div class="progress-bar w-full mr-3">
+                                                <div id="modalPerformanceBar" class="progress-fill"></div>
+                                            </div>
+                                            <span id="modalPerformance" class="text-lg font-semibold"></span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="flex items-center mb-2">
+                                            <i data-feather="briefcase" class="w-5 h-5 text-gray-500 mr-2"></i>
+                                            <p class="text-sm font-medium text-gray-700">Jumlah Proyek</p>
+                                        </div>
+                                        <p id="modalProjects" class="text-lg font-semibold"></p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <div class="flex items-center mb-2">
+                                            <i data-feather="clock" class="w-5 h-5 text-gray-500 mr-2"></i>
+                                            <p class="text-sm font-medium text-gray-700">Kehadiran</p>
+                                        </div>
+                                        <p id="modalAttendance" class="text-lg font-semibold"></p>
+                                    </div>
+                                </div>
+
+                                <div class="mb-6">
+                                    <h3 class="text-lg font-semibold mb-3">Deskripsi</h3>
+                                    <p id="modalDescription" class="text-gray-700 bg-gray-50 p-4 rounded-lg"></p>
+                                </div>
+
+                                <div>
+                                    <h3 class="text-lg font-semibold mb-3">Detail</h3>
+                                    <p id="modalDetails" class="text-gray-700 bg-gray-50 p-4 rounded-lg"></p>
+                                </div>
+                            </div>
+
+                            <!-- Projects Tab -->
+                            <div data-tab-content="projects" class="tab-pane hidden">
+                                <h3 class="text-lg font-semibold mb-4">Proyek yang Dikerjakan</h3>
+                                <div id="modalProjectsList" class="space-y-4"></div>
+                            </div>
+
+                            <!-- Skills Tab -->
+                            <div data-tab-content="skills" class="tab-pane hidden">
+                                <h3 class="text-lg font-semibold mb-4">Keahlian Teknis</h3>
+                                <div id="modalSkills" class="flex flex-wrap gap-2 mb-6"></div>
+
+                                <h3 class="text-lg font-semibold mb-4">Distribusi Keahlian</h3>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <div id="skillsChart" class="flex items-end justify-between h-40 mt-6 px-4">
+                                        <!-- Chart bars will be inserted here by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contact Tab -->
+                            <div data-tab-content="contact" class="tab-pane hidden">
+                                <h3 class="text-lg font-semibold mb-4">Informasi Kontak</h3>
+                                <div class="bg-gray-50 p-4 rounded-lg space-y-3">
+                                    <div class="flex items-center">
+                                        <i data-feather="mail" class="w-5 h-5 text-gray-500 mr-3"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-700">Email</p>
+                                            <p id="modalEmail" class="text-gray-900"></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <i data-feather="phone" class="w-5 h-5 text-gray-500 mr-3"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-700">Telepon</p>
+                                            <p id="modalPhone" class="text-gray-900"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-6">
+                                    <h3 class="text-lg font-semibold mb-4">Kirim Pesan</h3>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <textarea
+                                            class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                                            rows="3" placeholder="Tulis pesan untuk siswa..."></textarea>
+                                        <button
+                                            class="mt-3 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                                            Kirim Pesan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="sticky bottom-0 bg-white border-t border-gray-200 p-4 flex justify-end space-x-3">
+                        <button
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                            <i data-feather="download" class="w-4 h-4 mr-2 inline"></i>
+                            Unduh Laporan
+                        </button>
+                        <button
+                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            <i data-feather="edit" class="w-4 h-4 mr-2 inline"></i>
+                            Edit Profil
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            feather.replace();
+
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+
+            function moveIndicator(targetElement) {
+                if (!targetElement || window.innerWidth < 1024) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+
+                activeIndicator.style.left = `${targetRect.left - menuRect.left}px`;
+                activeIndicator.style.width = `${targetRect.width}px`;
+            }
+
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('active-nav');
+                    link.classList.add('text-gray-600', 'hover:text-gray-900');
+                });
+
+                if (targetElement) {
+                    targetElement.classList.add('active-nav');
+                    targetElement.classList.remove('text-gray-600', 'hover:text-gray-900');
+                }
+            }
+
+            // Set initial active state
+            const initialActiveButton = document.getElementById('siswa-btn');
+            if (initialActiveButton && window.innerWidth >= 1024) {
+                moveIndicator(initialActiveButton);
+                setActive(initialActiveButton);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function () {
+                    setActive(this);
+                    moveIndicator(this);
+                    navMenu.classList.remove('open');
+                });
+            });
+
+            hamburgerBtn.addEventListener('click', () => {
+                navMenu.classList.toggle('open');
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden', 'open');
+                    const currentActiveButton = document.querySelector('#nav-menu a.active-nav');
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                        setActive(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                    navMenu.classList.remove('open');
+                }
+            });
+
+            // Enhanced Modal Functionality
+            const modal = document.getElementById('studentModal');
+            const modalAvatar = document.getElementById('modalAvatar');
+            const modalName = document.getElementById('modalName');
+            const modalClass = document.getElementById('modalClass');
+            const modalStatus = document.getElementById('modalStatus');
+            const modalDescription = document.getElementById('modalDescription');
+            const modalPerformance = document.getElementById('modalPerformance');
+            const modalPerformanceBar = document.getElementById('modalPerformanceBar');
+            const modalProjects = document.getElementById('modalProjects');
+            const modalAttendance = document.getElementById('modalAttendance');
+            const modalDetails = document.getElementById('modalDetails');
+            const modalProjectsList = document.getElementById('modalProjectsList');
+            const modalSkills = document.getElementById('modalSkills');
+            const modalEmail = document.getElementById('modalEmail');
+            const modalPhone = document.getElementById('modalPhone');
+            const skillsChart = document.getElementById('skillsChart');
+
+            const detailBtns = document.querySelectorAll('.detail-btn');
+            const closeBtns = document.querySelectorAll('.modal-close');
+            const tabButtons = document.querySelectorAll('[data-tab]');
+            const tabPanes = document.querySelectorAll('[data-tab-content]');
+
+            // Tab switching functionality
+            tabButtons.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-tab');
+
+                    // Update active tab
+                    tabButtons.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Show corresponding content
+                    tabPanes.forEach(pane => {
+                        if (pane.getAttribute('data-tab-content') === tabName) {
+                            pane.classList.remove('hidden');
+                            pane.classList.add('active');
+                        } else {
+                            pane.classList.add('hidden');
+                            pane.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            detailBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const studentData = JSON.parse(btn.closest('.card').dataset.student);
+
+                    // Set avatar based on student name
+                    const avatarUrl = `https://api.dicebear.com/7.x/adventurer/svg?seed=${encodeURIComponent(studentData.name)}`;
+                    modalAvatar.src = avatarUrl;
+
+                    // Populate basic info
+                    modalName.textContent = studentData.name;
+                    modalClass.textContent = studentData.class;
+                    modalDescription.textContent = studentData.description;
+                    modalDetails.textContent = studentData.details;
+
+                    // Set status badge
+                    modalStatus.textContent =
+                        studentData.status === 'excellent' ? 'Unggul' :
+                            studentData.status === 'active' ? 'Aktif' : 'Perlu Perhatian';
+
+                    modalStatus.className = 'status-badge ' +
+                        (studentData.status === 'excellent' ? 'status-excellent' :
+                            studentData.status === 'active' ? 'status-active' : 'status-needs-attention');
+
+                    // Set performance
+                    modalPerformance.textContent = `${studentData.performance}%`;
+                    modalPerformanceBar.style.width = `${studentData.performance}%`;
+                    modalPerformanceBar.className = 'progress-fill ' +
+                        (studentData.performance < 40 ? 'bg-red-500' :
+                            studentData.performance < 70 ? 'bg-yellow-500' : 'bg-green-500');
+
+                    // Set projects and attendance
+                    modalProjects.textContent = studentData.projects;
+                    modalAttendance.textContent = `${studentData.attendance}%`;
+
+                    // Populate projects list
+                    if (studentData.projects_detail) {
+                        modalProjectsList.innerHTML = '';
+                        studentData.projects_detail.forEach(project => {
+                            const projectEl = document.createElement('div');
+                            projectEl.className = 'bg-gray-50 p-4 rounded-lg';
+                            projectEl.innerHTML = `
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-semibold">${project.name}</h4>
+                                    <span class="text-sm font-medium ${project.progress < 40 ? 'text-red-600' : project.progress < 70 ? 'text-yellow-600' : 'text-green-600'}">${project.progress}%</span>
+                                </div>
+                                <div class="progress-bar mb-2">
+                                    <div class="progress-fill ${project.progress < 40 ? 'bg-red-500' : project.progress < 70 ? 'bg-yellow-500' : 'bg-green-500'}" style="width: ${project.progress}%"></div>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-600">
+                                    <span>Peran: ${project.role}</span>
+                                    <span>Deadline: ${project.deadline}</span>
+                                </div>
+                            `;
+                            modalProjectsList.appendChild(projectEl);
+                        });
+                    }
+
+                    // Populate skills
+                    if (studentData.skills) {
+                        modalSkills.innerHTML = '';
+                        studentData.skills.forEach(skill => {
+                            const skillEl = document.createElement('span');
+                            skillEl.className = 'skill-item bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded';
+                            skillEl.textContent = skill;
+                            modalSkills.appendChild(skillEl);
+                        });
+                    }
+
+                    // Create skills chart
+                    if (studentData.skills) {
+                        skillsChart.innerHTML = '';
+                        const skillLevels = studentData.skills.map(() => Math.floor(Math.random() * 80) + 20);
+
+                        studentData.skills.forEach((skill, index) => {
+                            const barHeight = skillLevels[index];
+                            const bar = document.createElement('div');
+                            bar.className = 'chart-bar flex flex-col items-center';
+                            bar.innerHTML = `
+                                <div class="bg-blue-500 mt-auto" style="height: ${barHeight}%"></div>
+                                <p class="text-xs mt-2 text-center" style="writing-mode: vertical-rl; transform: rotate(180deg);">${skill}</p>
+                            `;
+                            skillsChart.appendChild(bar);
+                        });
+                    }
+
+                    // Populate contact info
+                    if (studentData.contact) {
+                        modalEmail.textContent = studentData.contact.email;
+                        modalPhone.textContent = studentData.contact.phone;
+                    }
+
+                    // Show modal
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            closeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                });
+            });
+
+            // Close modal on overlay click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Close on ESC key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.classList.contains('active')) {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+
+        function redirectToIndex() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akademik Siswa - SMK Operator Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+
+        .tab-content.hidden {
+            display: none;
+        }
+
+        .shadow-custom {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        .hover-scale {
+            transition: transform 0.2s ease;
+        }
+
+        .hover-scale:hover {
+            transform: translateY(-2px);
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            background: white;
+            color: black;
+            font-size: 12pt;
+            line-height: 1.5;
+            margin: 0;
+                padding: 0;
+            }
+
+            #student-detail-modal,
+            #student-detail-modal * {
+                visibility: visible;
+                background: white;
+                color: black;
+                box-shadow: none;
+            }
+
+            #student-detail-modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                max-height: none;
+                overflow: visible;
+                margin: 0;
+                padding: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .modal-content {
+                width: 100%;
+                height: auto;
+                padding: 0;
+                margin: 0;
+                border: none;
+            }
+
+            .print-area {
+                display: block;
+            }
+
+            .tab-content {
+                display: none;
+            }
+
+            #rapor-print-area {
+                display: block !important;
+                padding: 20px;
+            }
+
+            table {
+                page-break-inside: auto;
+            }
+            
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+
+    <div class="min-h-screen">
+
+<nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md fixed top-0 left-0 right-0 z-50">
+    <div class="flex items-center space-x-6">
+        <img src="/images/logo.png" alt="Logo" width="50px" height="50px">
+        <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+            </svg>
+        </button>
+        <div id="nav-menu" class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+            <span id="active-indicator" class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+            <a href="index.html" id="beranda-btn" class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span>Beranda</span>
+            </a>
+            <a href="akademik.html" id="akademik-btn" class="relative flex items-center space-x-2 text-white font-semibold transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Akademik</span>
+            </a>
+            <a href="pengguna.html" id="pengguna-btn" class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span>Pengguna</span>
+            </a>
+            <a href="sarana.html" id="sarana-btn" class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v2a2 2 0 01-2 2h-4m-6 0H5a2 2 0 01-2-2v-2a2 2 0 012-2m7 0V5a2 2 0 012-2h2a2 2 0 012 2v6m-4 0V5a2 2 0 00-2-2H9a2 2 0 00-2 2v6m0 6h12a2 2 0 002-2v-2a2 2 0 00-2-2H7a2 2 0 00-2 2v2a2 2 0 002 2z" />
+                </svg>
+                <span>Sarana</span>
+            </a>
+            <a href="keuangan.html" id="keuangan-btn" class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span>Keuangan</span>
+            </a>
+            <a href="pengaturan.html" id="pengaturan-btn" class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.96.653 2.227.18 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Pengaturan</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="flex items-center space-x-6">
+        <div class="relative">
+            <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+        </div>
+        <div id="profile-trigger" class="flex items-center space-x-2 cursor-pointer border-2 border-gray-300 p-1 rounded-2xl">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Operator" alt="Operator" class="rounded-2xl h-10 w-10">
+            <div>
+                <div class="text-sm font-semibold text-gray-800">Operator</div>
+                <div class="text-xs text-gray-500">Admin</div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+        <div class="p-4 md:p-8 md:mt-14">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Data Akademik Siswa</h1>
+                    <p class="text-gray-600 mt-1">Kelola data akademik seluruh siswa SMK</p>
+                </div>
+               
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Filter Panel -->
+                <div class="w-full lg:w-1/4">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow h-fit">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Filter Siswa</h3>
+                            <button id="reset-filters" class="text-sm text-purple-600 hover:text-purple-800">Reset</button>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="search-input" class="block text-sm font-medium text-gray-700 mb-1">Cari Siswa</label>
+                                <div class="relative">
+                                    <input type="text" id="search-input" placeholder="Nama / NISN..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fas fa-search text-gray-400"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="filter-kelas" class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                                <select id="filter-kelas" class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+                                    <option value="all">Semua Kelas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filter-jurusan" class="block text-sm font-medium text-gray-700 mb-1">Jurusan</label>
+                                <select id="filter-jurusan" class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm">
+                                    <option value="all">Semua Jurusan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded">
+                                        <span class="ml-2 text-sm text-gray-700">Aktif</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded">
+                                        <span class="ml-2 text-sm text-gray-700">Alumni</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded">
+                                        <span class="ml-2 text-sm text-gray-700">Drop Out</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow mt-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Statistik Cepat</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-sm text-gray-500">Total Siswa</p>
+                                <p class="text-2xl font-bold text-gray-800">450</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">Siswa Aktif</p>
+                                <p class="text-2xl font-bold text-gray-800">420</p>
+                            </div>
+                      
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <section class="w-full lg:w-3/4">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Daftar Siswa</h3>
+                            <div class="mt-2 sm:mt-0 flex items-center space-x-2">
+                                <div class="relative">
+                                    <select class="appearance-none bg-gray-100 border border-gray-300 rounded-xl py-2 pl-3 pr-8 text-sm focus:ring-purple-500 focus:border-purple-500">
+                                        <option>Urutkan: Nama A-Z</option>
+                                        <option>Urutkan: Nama Z-A</option>
+                                        <option>Urutkan: Kelas</option>
+                                        <option>Urutkan: Nilai Tertinggi</option>
+                                    </select>
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                        <i class="fas fa-chevron-down text-xs"></i>
+                                    </div>
+                                </div>
+                                <button class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto scrollbar-hide">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Siswa</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NISN</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jurusan</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-list" class="bg-white divide-y divide-gray-200">
+                                    <!-- Student data will be inserted here by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div id="pagination-controls" class="flex flex-col sm:flex-row justify-between items-center mt-6 space-y-4 sm:space-y-0">
+                            <div class="text-sm text-gray-500">
+                                Menampilkan <span id="start-item">1</span>-<span id="end-item">5</span> dari <span id="total-items">12</span> siswa
+                            </div>
+                            <div class="flex space-x-1">
+                                <!-- Pagination buttons will be inserted here by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activities -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow mt-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Aktivitas Terkini</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                    <i class="fas fa-user-edit text-blue-500"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">Budi Santoso diperbarui</p>
+                                    <p class="text-xs text-gray-500">5 menit yang lalu oleh Operator</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-green-100 p-2 rounded-full mr-3">
+                                    <i class="fas fa-file-alt text-green-500"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">Rapor semester 1 diunggah</p>
+                                    <p class="text-xs text-gray-500">1 jam yang lalu oleh Guru Matematika</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-purple-100 p-2 rounded-full mr-3">
+                                    <i class="fas fa-user-plus text-purple-500"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">Siswa baru ditambahkan</p>
+                                    <p class="text-xs text-gray-500">Kemarin oleh Operator</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Student Detail Modal -->
+        <div id="student-detail-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black bg-opacity-50 hidden">
+            <div class="bg-white w-full max-w-6xl p-6 rounded-2xl shadow-lg relative h-[90vh] max-h-[90vh] overflow-y-auto modal-content">
+                <button id="close-modal-btn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-900 transition-colors no-print">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <div class="flex flex-col md:flex-row gap-6 mb-6">
+                    <div class="flex items-center md:items-start space-x-4 md:flex-col md:space-x-0 md:space-y-4">
+                        <div class="w-20 h-20 md:w-32 md:h-32 rounded-xl bg-purple-100 flex items-center justify-center overflow-hidden">
+                            <i class="fas fa-user text-purple-500 text-3xl md:text-5xl"></i>
+                        </div>
+                        <div class="md:text-center">
+                            <h2 id="modal-title" class="text-xl font-bold text-gray-800">Budi Santoso</h2>
+                            <p class="text-sm text-gray-500">NISN: <span id="detail-nisn">001</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1">
+                        <div class="flex flex-wrap border-b border-gray-200 mb-4 no-print" id="rapor-tabs-container">
+                            <button id="tab-biodata" class="px-4 py-2 font-semibold text-gray-700 border-b-2 border-purple-500 focus:outline-none">
+                                <i class="fas fa-user mr-2"></i>Biodata
+                            </button>
+                            <!-- Semester tabs will be added here by JavaScript -->
+                        </div>
+
+                        <div id="biodata-content" class="tab-content">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700">
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="font-semibold text-gray-500 mb-1">Kelas</p>
+                                    <p id="detail-kelas" class="font-medium">XII RPL</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="font-semibold text-gray-500 mb-1">Jurusan</p>
+                                    <p id="detail-jurusan" class="font-medium">Rekayasa Perangkat Lunak</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg md:col-span-2">
+                                    <p class="font-semibold text-gray-500 mb-1">Alamat</p>
+                                    <p id="detail-alamat" class="font-medium">Jl. Merdeka No. 10, Jakarta Pusat</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="font-semibold text-gray-500 mb-1">Tanggal Lahir</p>
+                                    <p class="font-medium">15 Agustus 2005</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="font-semibold text-gray-500 mb-1">No. Telepon</p>
+                                    <p class="font-medium">081234567890</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="font-semibold text-gray-500 mb-1">Email</p>
+                                    <p class="font-medium">budi.santoso@email.com</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="font-semibold text-gray-500 mb-1">Status</p>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Aktif
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="rapor-print-area">
+                            <div id="rapor-content-container">
+                                <!-- Rapor content will be inserted here by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-4 no-print">
+                    <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-xl font-semibold transition-colors duration-300 flex items-center">
+                        <i class="fas fa-edit mr-2"></i>Edit
+                    </button>
+                    <button id="print-rapor-btn" class="bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-xl font-semibold transition-colors duration-300 flex items-center">
+                        <i class="fas fa-print mr-2"></i>Cetak Rapor
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set Akademik as active
+    const akademikBtn = document.getElementById('akademik-btn');
+    const activeIndicator = document.getElementById('active-indicator');
+    
+    // Remove active classes from all nav items
+    document.querySelectorAll('#nav-menu a').forEach(link => {
+        link.classList.remove('text-white', 'font-semibold');
+        link.classList.add('text-gray-500', 'hover:text-gray-900');
+    });
+    
+    // Add active class to Akademik
+    akademikBtn.classList.add('text-white', 'font-semibold');
+    akademikBtn.classList.remove('text-gray-500', 'hover:text-gray-900');
+    
+    // Move indicator to Akademik
+    if (window.innerWidth >= 1024) {
+        const menuRect = document.getElementById('nav-menu').getBoundingClientRect();
+        const targetRect = akademikBtn.getBoundingClientRect();
+        const newLeft = targetRect.left - menuRect.left;
+        const newWidth = targetRect.width;
+        activeIndicator.style.left = newLeft + 'px';
+        activeIndicator.style.width = newWidth + 'px';
+        activeIndicator.style.display = 'block';
+    }
+    
+    // Hamburger menu toggle
+    document.getElementById('hamburger-btn').addEventListener('click', function() {
+        document.getElementById('nav-menu').classList.toggle('hidden');
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 1024) {
+            document.getElementById('nav-menu').classList.remove('hidden');
+            // Re-position indicator
+            const menuRect = document.getElementById('nav-menu').getBoundingClientRect();
+            const targetRect = akademikBtn.getBoundingClientRect();
+            const newLeft = targetRect.left - menuRect.left;
+            const newWidth = targetRect.width;
+            activeIndicator.style.left = newLeft + 'px';
+            activeIndicator.style.width = newWidth + 'px';
+        }
+    });
+});
+</script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Mock Data with Semester 1-6 Reports ---
+            const siswaData = [{
+                nisn: "001",
+                nama: "Budi Santoso",
+                kelas: "XII",
+                jurusan: "RPL",
+                alamat: "Jl. Merdeka No. 10, Jakarta Pusat",
+                tglLahir: "15 Agustus 2005",
+                telepon: "081234567890",
+                email: "budi.santoso@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 85, predikat: "B" },
+                        { mapel: "Bahasa Indonesia", nilai: 90, predikat: "A" },
+                        { mapel: "Bahasa Inggris", nilai: 88, predikat: "B" },
+                        { mapel: "Pendidikan Agama", nilai: 92, predikat: "A" },
+                        { mapel: "PKn", nilai: 87, predikat: "B" }
+                    ],
+                    semester2: [
+                        { mapel: "Matematika", nilai: 88, predikat: "B" },
+                        { mapel: "Bahasa Indonesia", nilai: 89, predikat: "B" },
+                        { mapel: "Bahasa Inggris", nilai: 85, predikat: "B" },
+                        { mapel: "Pendidikan Agama", nilai: 90, predikat: "A" },
+                        { mapel: "PKn", nilai: 91, predikat: "A" }
+                    ],
+                    semester3: [
+                        { mapel: "Matematika", nilai: 90, predikat: "A" },
+                        { mapel: "Bahasa Indonesia", nilai: 91, predikat: "A" },
+                        { mapel: "Bahasa Inggris", nilai: 89, predikat: "B" },
+                        { mapel: "Pendidikan Agama", nilai: 93, predikat: "A" },
+                        { mapel: "PKn", nilai: 88, predikat: "B" }
+                    ],
+                    semester4: [
+                        { mapel: "Matematika", nilai: 85, predikat: "B" },
+                        { mapel: "Bahasa Indonesia", nilai: 92, predikat: "A" },
+                        { mapel: "Bahasa Inggris", nilai: 90, predikat: "A" },
+                        { mapel: "Pendidikan Agama", nilai: 94, predikat: "A" },
+                        { mapel: "PKn", nilai: 89, predikat: "B" }
+                    ],
+                    semester5: [
+                        { mapel: "Matematika", nilai: 87, predikat: "B" },
+                        { mapel: "Bahasa Indonesia", nilai: 88, predikat: "B" },
+                        { mapel: "Bahasa Inggris", nilai: 86, predikat: "B" },
+                        { mapel: "Pendidikan Agama", nilai: 91, predikat: "A" },
+                        { mapel: "PKn", nilai: 90, predikat: "A" }
+                    ],
+                    semester6: [
+                        { mapel: "Matematika", nilai: 92, predikat: "A" },
+                        { mapel: "Bahasa Indonesia", nilai: 95, predikat: "A" },
+                        { mapel: "Bahasa Inggris", nilai: 93, predikat: "A" },
+                        { mapel: "Pendidikan Agama", nilai: 96, predikat: "A" },
+                        { mapel: "PKn", nilai: 94, predikat: "A" }
+                    ]
+                }
+            }, {
+                nisn: "002",
+                nama: "Siti Aminah",
+                kelas: "XII",
+                jurusan: "TKJ",
+                alamat: "Jl. Pahlawan No. 25, Jakarta Selatan",
+                tglLahir: "20 Maret 2005",
+                telepon: "081298765432",
+                email: "siti.aminah@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 92, predikat: "A" },
+                        { mapel: "Jaringan Komputer", nilai: 94, predikat: "A" },
+                        { mapel: "Sistem Operasi", nilai: 90, predikat: "A" },
+                        { mapel: "Pemrograman Dasar", nilai: 89, predikat: "B" }
+                    ],
+                    semester2: [
+                        { mapel: "Matematika", nilai: 90, predikat: "A" },
+                        { mapel: "Jaringan Komputer", nilai: 91, predikat: "A" },
+                        { mapel: "Sistem Operasi", nilai: 93, predikat: "A" },
+                        { mapel: "Pemrograman Dasar", nilai: 88, predikat: "B" }
+                    ]
+                }
+            }, {
+                nisn: "003",
+                nama: "Joko Susilo",
+                kelas: "XI",
+                jurusan: "RPL",
+                alamat: "Jl. Mawar No. 5, Jakarta Timur",
+                tglLahir: "10 Juli 2006",
+                telepon: "085678901234",
+                email: "joko.susilo@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 75, predikat: "C" },
+                        { mapel: "Basis Data", nilai: 82, predikat: "B" },
+                        { mapel: "Pemrograman Web", nilai: 80, predikat: "B" }
+                    ]
+                }
+            }, {
+                nisn: "004",
+                nama: "Dewi Lestari",
+                kelas: "X",
+                jurusan: "TKJ",
+                alamat: "Jl. Melati No. 12, Jakarta Barat",
+                tglLahir: "5 September 2007",
+                telepon: "087812345678",
+                email: "dewi.lestari@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 90, predikat: "A" },
+                        { mapel: "Sistem Operasi", nilai: 93, predikat: "A" },
+                        { mapel: "Jaringan Dasar", nilai: 88, predikat: "B" }
+                    ]
+                }
+            }, {
+                nisn: "005",
+                nama: "Agus Pratama",
+                kelas: "XI",
+                jurusan: "RPL",
+                alamat: "Jl. Anggrek No. 3, Jakarta Utara",
+                tglLahir: "25 Januari 2006",
+                telepon: "081345678901",
+                email: "agus.pratama@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 88, predikat: "B" },
+                        { mapel: "Desain Web", nilai: 90, predikat: "A" },
+                        { mapel: "Pemrograman Dasar", nilai: 85, predikat: "B" }
+                    ],
+                    semester2: [
+                        { mapel: "Matematika", nilai: 85, predikat: "B" },
+                        { mapel: "Desain Web", nilai: 87, predikat: "B" },
+                        { mapel: "Pemrograman Dasar", nilai: 89, predikat: "B" }
+                    ],
+                    semester3: [
+                        { mapel: "Matematika", nilai: 91, predikat: "A" },
+                        { mapel: "Desain Web", nilai: 93, predikat: "A" },
+                        { mapel: "Pemrograman Dasar", nilai: 90, predikat: "A" }
+                    ],
+                    semester4: [
+                        { mapel: "Matematika", nilai: 89, predikat: "B" },
+                        { mapel: "Desain Web", nilai: 90, predikat: "A" },
+                        { mapel: "Pemrograman Dasar", nilai: 92, predikat: "A" }
+                    ]
+                }
+            }, {
+                nisn: "006",
+                nama: "Aulia Nur",
+                kelas: "XII",
+                jurusan: "RPL",
+                alamat: "Jl. Raya Timur No. 1, Jakarta Selatan",
+                tglLahir: "12 April 2005",
+                telepon: "082156789012",
+                email: "aulia.nur@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 95, predikat: "A" },
+                        { mapel: "Bahasa Indonesia", nilai: 90, predikat: "A" },
+                        { mapel: "Pemrograman Web", nilai: 93, predikat: "A" }
+                    ],
+                    semester2: [
+                        { mapel: "Matematika", nilai: 92, predikat: "A" },
+                        { mapel: "Bahasa Indonesia", nilai: 94, predikat: "A" },
+                        { mapel: "Pemrograman Web", nilai: 91, predikat: "A" }
+                    ]
+                }
+            }, {
+                nisn: "007",
+                nama: "Cahyo Wijaya",
+                kelas: "XII",
+                jurusan: "RPL",
+                alamat: "Jl. Gajahmada No. 50, Jakarta Pusat",
+                tglLahir: "30 November 2005",
+                telepon: "081267890123",
+                email: "cahyo.wijaya@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 87, predikat: "B" },
+                        { mapel: "Bahasa Indonesia", nilai: 85, predikat: "B" },
+                        { mapel: "Basis Data", nilai: 89, predikat: "B" }
+                    ],
+                    semester2: [
+                        { mapel: "Matematika", nilai: 88, predikat: "B" },
+                        { mapel: "Bahasa Indonesia", nilai: 86, predikat: "B" },
+                        { mapel: "Basis Data", nilai: 90, predikat: "A" }
+                    ]
+                }
+            }, {
+                nisn: "008",
+                nama: "Fitriani",
+                kelas: "XII",
+                jurusan: "TKJ",
+                alamat: "Jl. Kenanga No. 22, Jakarta Timur",
+                tglLahir: "8 Mei 2005",
+                telepon: "085689012345",
+                email: "fitriani@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 89, predikat: "B" },
+                        { mapel: "Jaringan Komputer", nilai: 91, predikat: "A" },
+                        { mapel: "Sistem Operasi", nilai: 90, predikat: "A" }
+                    ],
+                    semester2: [
+                        { mapel: "Matematika", nilai: 90, predikat: "A" },
+                        { mapel: "Jaringan Komputer", nilai: 92, predikat: "A" },
+                        { mapel: "Sistem Operasi", nilai: 93, predikat: "A" }
+                    ]
+                }
+            }, {
+                nisn: "009",
+                nama: "Heru Prasetyo",
+                kelas: "XI",
+                jurusan: "RPL",
+                alamat: "Jl. Pahlawan No. 7, Jakarta Barat",
+                tglLahir: "17 Februari 2006",
+                telepon: "081390123456",
+                email: "heru.prasetyo@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 80, predikat: "B" },
+                        { mapel: "Basis Data", nilai: 88, predikat: "B" },
+                        { mapel: "Pemrograman Dasar", nilai: 85, predikat: "B" }
+                    ]
+                }
+            }, {
+                nisn: "010",
+                nama: "Indah Permata",
+                kelas: "X",
+                jurusan: "TKJ",
+                alamat: "Jl. Mawar No. 15, Jakarta Utara",
+                tglLahir: "3 Oktober 2007",
+                telepon: "087823456789",
+                email: "indah.permata@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 92, predikat: "A" },
+                        { mapel: "Sistem Operasi", nilai: 94, predikat: "A" },
+                        { mapel: "Jaringan Dasar", nilai: 90, predikat: "A" }
+                    ]
+                }
+            }, {
+                nisn: "011",
+                nama: "Rizky Firmansyah",
+                kelas: "XI",
+                jurusan: "RPL",
+                alamat: "Jl. Anggrek No. 10, Jakarta Selatan",
+                tglLahir: "22 Desember 2006",
+                telepon: "081456789012",
+                email: "rizky.firmansyah@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 78, predikat: "C" },
+                        { mapel: "Desain Web", nilai: 85, predikat: "B" },
+                        { mapel: "Pemrograman Dasar", nilai: 80, predikat: "B" }
+                    ]
+                }
+            }, {
+                nisn: "012",
+                nama: "Vina Wulandari",
+                kelas: "XII",
+                jurusan: "RPL",
+                alamat: "Jl. Sudirman No. 5, Jakarta Pusat",
+                tglLahir: "14 Juni 2005",
+                telepon: "082167890123",
+                email: "vina.wulandari@email.com",
+                status: "Aktif",
+                rapor: {
+                    semester1: [
+                        { mapel: "Matematika", nilai: 91, predikat: "A" },
+                        { mapel: "Bahasa Indonesia", nilai: 93, predikat: "A" },
+                        { mapel: "Pemrograman Web", nilai: 92, predikat: "A" }
+                    ],
+                    semester2: [
+                        { mapel: "Matematika", nilai: 90, predikat: "A" },
+                        { mapel: "Bahasa Indonesia", nilai: 92, predikat: "A" },
+                        { mapel: "Pemrograman Web", nilai: 94, predikat: "A" }
+                    ]
+                }
+            }];
+            
+            // --- Global State & DOM Element References ---
+            let currentPage = 1;
+            const itemsPerPage = 5;
+            let currentFilteredData = siswaData;
+
+            const studentListEl = document.getElementById('student-list');
+            const filterKelasEl = document.getElementById('filter-kelas');
+            const filterJurusanEl = document.getElementById('filter-jurusan');
+            const searchInputEl = document.getElementById('search-input');
+            const resetFiltersBtn = document.getElementById('reset-filters');
+            const paginationControlsEl = document.getElementById('pagination-controls');
+            const modalEl = document.getElementById('student-detail-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const tabBiodataBtn = document.getElementById('tab-biodata');
+            const raporTabsContainerEl = document.getElementById('rapor-tabs-container');
+            const biodataContentEl = document.getElementById('biodata-content');
+            const raporContentContainerEl = document.getElementById('rapor-content-container');
+            const printRaporBtn = document.getElementById('print-rapor-btn');
+            let activeStudentNisn = null;
+            let activeSemester = null;
+
+            // --- Navbar Navigation Logic ---
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+
+            function moveIndicator(targetElement) {
+                if (!targetElement || window.innerWidth < 1024) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+                const newLeft = targetRect.left - menuRect.left;
+                const newWidth = targetRect.width;
+                activeIndicator.style.left = newLeft + 'px';
+                activeIndicator.style.width = newWidth + 'px';
+                activeIndicator.style.display = 'block';
+            }
+
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white', 'font-semibold');
+                    link.classList.add('text-gray-500', 'hover:text-gray-900');
+                });
+                if (targetElement) {
+                    targetElement.classList.add('text-white', 'font-semibold');
+                    targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    if (window.innerWidth >= 1024) {
+                        moveIndicator(this);
+                        setActive(this);
+                    }
+                    navMenu.classList.add('hidden');
+                });
+            });
+
+            hamburgerBtn.addEventListener('click', function() {
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActiveButton = document.querySelector('#nav-menu a.text-white');
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                        setActive(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+
+            const akademikBtn = document.getElementById('akademik-btn');
+            if (akademikBtn) {
+                setActive(akademikBtn);
+                moveIndicator(akademikBtn);
+            }
+            
+            // --- Akademik Logic ---
+
+            function sortData(data) {
+                return data.sort((a, b) => {
+                    // Urutkan berdasarkan kelas
+                    const kelasA = a.kelas.toUpperCase();
+                    const kelasB = b.kelas.toUpperCase();
+                    if (kelasA < kelasB) return -1;
+                    if (kelasA > kelasB) return 1;
+
+                    // Jika kelas sama, urutkan berdasarkan jurusan
+                    const jurusanA = a.jurusan.toUpperCase();
+                    const jurusanB = b.jurusan.toUpperCase();
+                    if (jurusanA < jurusanB) return -1;
+                    if (jurusanA > jurusanB) return 1;
+                    
+                    // Jika jurusan sama, urutkan berdasarkan nama
+                    const namaA = a.nama.toUpperCase();
+                    const namaB = b.nama.toUpperCase();
+                    if (namaA < namaB) return -1;
+                    if (namaA > namaB) return 1;
+                    
+                    return 0;
+                });
+            }
+
+            function populateFilters() {
+                const kelasOptions = [...new Set(siswaData.map(siswa => siswa.kelas))].sort();
+                
+                filterKelasEl.innerHTML = '<option value="all">Semua Kelas</option>';
+                kelasOptions.forEach(kelas => {
+                    const option = document.createElement('option');
+                    option.value = kelas;
+                    option.textContent = `Kelas ${kelas}`;
+                    filterKelasEl.appendChild(option);
+                });
+
+                filterJurusanEl.innerHTML = '<option value="all">Semua Jurusan</option>';
+            }
+
+            function updateJurusanFilter(kelas) {
+                const filteredSiswaByKelas = kelas ? siswaData.filter(siswa => siswa.kelas === kelas) : siswaData;
+                const jurusanOptions = [...new Set(filteredSiswaByKelas.map(siswa => siswa.jurusan))].sort();
+                
+                filterJurusanEl.innerHTML = '<option value="all">Semua Jurusan</option>';
+                jurusanOptions.forEach(jurusan => {
+                    const option = document.createElement('option');
+                    option.value = jurusan;
+                    option.textContent = jurusan;
+                    filterJurusanEl.appendChild(option);
+                });
+            }
+
+            function renderStudentList(data, page) {
+                studentListEl.innerHTML = '';
+                const startIndex = (page - 1) * itemsPerPage;
+                const endIndex = startIndex + itemsPerPage;
+                const paginatedData = data.slice(startIndex, endIndex);
+
+                // Update pagination info
+                document.getElementById('start-item').textContent = startIndex + 1;
+                document.getElementById('end-item').textContent = Math.min(endIndex, data.length);
+                document.getElementById('total-items').textContent = data.length;
+
+                if (paginatedData.length === 0) {
+                    studentListEl.innerHTML = `<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">Tidak ada siswa yang ditemukan.</td></tr>`;
+                    return;
+                }
+
+                paginatedData.forEach(siswa => {
+                    // Determine status badge color
+                    let statusClass = '';
+                    if (siswa.status === 'Aktif') {
+                        statusClass = 'bg-green-100 text-green-800';
+                    } else if (siswa.status === 'Alumni') {
+                        statusClass = 'bg-blue-100 text-blue-800';
+                    } else if (siswa.status === 'Drop Out') {
+                        statusClass = 'bg-red-100 text-red-800';
+                    }
+
+                    const row = `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-user text-purple-500"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">${siswa.nama}</div>
+                                        <div class="text-sm text-gray-500">${siswa.jurusan}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${siswa.nisn}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${siswa.kelas}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${siswa.jurusan}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                                    ${siswa.status}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button onclick="showStudentDetail('${siswa.nisn}')" class="text-purple-600 hover:text-purple-900 mr-3">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="text-blue-600 hover:text-blue-900">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    studentListEl.insertAdjacentHTML('beforeend', row);
+                });
+            }
+
+            function renderPagination(data) {
+                const totalPages = Math.ceil(data.length / itemsPerPage);
+                const paginationContainer = document.querySelector('#pagination-controls > div:last-child');
+                paginationContainer.innerHTML = '';
+
+                if (totalPages <= 1) return;
+                
+                const prevButton = `<button class="px-3 py-1 rounded-lg text-gray-700 hover:bg-gray-200 ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>`;
+                paginationContainer.insertAdjacentHTML('beforeend', prevButton);
+
+                // Always show first page
+                if (currentPage > 2) {
+                    const firstPageButton = `<button onclick="changePage(1)" class="px-4 py-2 rounded-lg font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300">1</button>`;
+                    paginationContainer.insertAdjacentHTML('beforeend', firstPageButton);
+                    
+                    if (currentPage > 3) {
+                        paginationContainer.insertAdjacentHTML('beforeend', '<span class="px-2 py-2">...</span>');
+                    }
+                }
+
+                // Show current page and adjacent pages
+                for (let i = Math.max(1, currentPage - 1); i <= Math.min(totalPages, currentPage + 1); i++) {
+                    const button = document.createElement('button');
+                    button.textContent = i;
+                    button.classList.add('px-4', 'py-2', 'rounded-lg', 'font-semibold', 'transition-colors');
+                    if (i === currentPage) {
+                        button.classList.add('bg-purple-500', 'text-white');
+                    } else {
+                        button.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+                    }
+                    button.addEventListener('click', () => {
+                        changePage(i);
+                    });
+                    paginationContainer.appendChild(button);
+                }
+
+                // Always show last page
+                if (currentPage < totalPages - 1) {
+                    if (currentPage < totalPages - 2) {
+                        paginationContainer.insertAdjacentHTML('beforeend', '<span class="px-2 py-2">...</span>');
+                    }
+                    
+                    const lastPageButton = `<button onclick="changePage(${totalPages})" class="px-4 py-2 rounded-lg font-semibold bg-gray-200 text-gray-700 hover:bg-gray-300">${totalPages}</button>`;
+                    paginationContainer.insertAdjacentHTML('beforeend', lastPageButton);
+                }
+
+                const nextButton = `<button class="px-3 py-1 rounded-lg text-gray-700 hover:bg-gray-200 ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>`;
+                paginationContainer.insertAdjacentHTML('beforeend', nextButton);
+            }
+            
+            window.changePage = function(page) {
+                currentPage = page;
+                renderStudentList(currentFilteredData, currentPage);
+                renderPagination(currentFilteredData);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function applyFilters() {
+                const selectedKelas = filterKelasEl.value;
+                const selectedJurusan = filterJurusanEl.value;
+                const searchQuery = searchInputEl.value.toLowerCase();
+
+                let filteredData = siswaData;
+
+                if (selectedKelas !== 'all') {
+                    filteredData = filteredData.filter(siswa => siswa.kelas === selectedKelas);
+                    updateJurusanFilter(selectedKelas);
+                } else {
+                    updateJurusanFilter(null);
+                }
+
+                if (selectedJurusan !== 'all') {
+                    filteredData = filteredData.filter(siswa => siswa.jurusan === selectedJurusan);
+                }
+                
+                if (searchQuery) {
+                    filteredData = filteredData.filter(siswa => 
+                        siswa.nama.toLowerCase().includes(searchQuery) ||
+                        siswa.nisn.includes(searchQuery)
+                    );
+                }
+                
+                currentFilteredData = sortData(filteredData);
+                currentPage = 1; 
+                renderStudentList(currentFilteredData, currentPage);
+                renderPagination(currentFilteredData);
+            }
+
+            function resetAllFilters() {
+                filterKelasEl.value = 'all';
+                filterJurusanEl.value = 'all';
+                searchInputEl.value = '';
+                updateJurusanFilter(null);
+                applyFilters();
+            }
+
+            window.showStudentDetail = function(nisn) {
+                const siswa = siswaData.find(s => s.nisn === nisn);
+                if (!siswa) return;
+
+                activeStudentNisn = nisn;
+
+                // Get references to all elements first
+                const modalTitle = document.getElementById('modal-title');
+                const detailNisn = document.getElementById('detail-nisn');
+                const detailKelas = document.getElementById('detail-kelas');
+                const detailJurusan = document.getElementById('detail-jurusan');
+                const detailAlamat = document.getElementById('detail-alamat');
+
+                // Safely update content if elements exist
+                if (modalTitle) modalTitle.textContent = siswa.nama;
+                if (detailNisn) detailNisn.textContent = siswa.nisn;
+                if (detailKelas) detailKelas.textContent = `${siswa.kelas} ${siswa.jurusan}`;
+                if (detailJurusan) detailJurusan.textContent = siswa.jurusan === 'RPL' ? 'Rekayasa Perangkat Lunak' : 'Teknik Komputer dan Jaringan';
+                if (detailAlamat) detailAlamat.textContent = siswa.alamat;
+
+                // Populate Rapor Semester Tabs
+                const raporTabs = Object.keys(siswa.rapor);
+                raporTabsContainerEl.innerHTML = '';
+                
+                // Re-add biodata button
+                const biodataBtn = document.createElement('button');
+                biodataBtn.id = 'tab-biodata';
+                biodataBtn.className = 'px-4 py-2 font-semibold text-gray-700 border-b-2 border-purple-500 focus:outline-none flex items-center';
+                biodataBtn.innerHTML = '<i class="fas fa-user mr-2"></i>Biodata';
+                biodataBtn.addEventListener('click', () => showTab('biodata'));
+                raporTabsContainerEl.appendChild(biodataBtn);
+
+                // Add semester tabs
+                raporTabs.forEach((semester, index) => {
+                    const semesterNumber = index + 1;
+                    const button = document.createElement('button');
+                    button.id = `tab-semester${semesterNumber}`;
+                    button.className = 'px-4 py-2 font-semibold text-gray-500 border-b-2 border-transparent hover:border-gray-300 focus:outline-none flex items-center';
+                    button.innerHTML = `<i class="fas fa-book mr-2"></i>Semester ${semesterNumber}`;
+                    button.addEventListener('click', () => showTab(`semester${semesterNumber}`));
+                    raporTabsContainerEl.appendChild(button);
+                });
+
+                // Set tab to Biodata by default when modal opens
+                showTab('biodata');
+
+                modalEl.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function showTab(tabName) {
+                // Clear active states
+                const allTabs = document.querySelectorAll('#rapor-tabs-container button');
+                allTabs.forEach(tab => {
+                    tab.classList.remove('text-gray-700', 'border-purple-500');
+                    tab.classList.add('text-gray-500', 'border-transparent');
+                });
+
+                // Hide all content
+                if (biodataContentEl) biodataContentEl.classList.add('hidden');
+                if (raporContentContainerEl) raporContentContainerEl.innerHTML = '';
+                
+                // Show selected tab content
+                if (tabName === 'biodata') {
+                    const biodataTab = document.getElementById('tab-biodata');
+                    if (biodataTab) {
+                        biodataTab.classList.remove('text-gray-500', 'border-transparent');
+                        biodataTab.classList.add('text-gray-700', 'border-purple-500');
+                    }
+                    if (biodataContentEl) biodataContentEl.classList.remove('hidden');
+                    activeSemester = null;
+                } else {
+                    const semesterButton = document.getElementById(`tab-${tabName}`);
+                    if (semesterButton) {
+                        semesterButton.classList.remove('text-gray-500', 'border-transparent');
+                        semesterButton.classList.add('text-gray-700', 'border-purple-500');
+                    }
+                    displayRapor(tabName);
+                    activeSemester = tabName;
+                }
+            }
+            
+            function displayRapor(semesterKey) {
+                const siswa = siswaData.find(s => s.nisn === activeStudentNisn);
+                if (!siswa || !siswa.rapor[semesterKey]) return;
+
+                const semesterData = siswa.rapor[semesterKey];
+                const semesterNumber = semesterKey.replace('semester', '');
+                
+                // Calculate average
+                const totalNilai = semesterData.reduce((sum, item) => sum + item.nilai, 0);
+                const averageNilai = (totalNilai / semesterData.length).toFixed(1);
+
+                let raporHtml = `
+                    <div id="rapor-content-${semesterKey}" class="tab-content print-area">
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">Rapor Semester ${semesterNumber}</h3>
+                            <p class="text-sm text-gray-500">Tahun Ajaran 2023/2024 - SMK Negeri 1 Jakarta</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-500">Nama Siswa</p>
+                                <p class="font-medium">${siswa.nama}</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-500">Kelas</p>
+                                <p class="font-medium">${siswa.kelas} ${siswa.jurusan}</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <p class="text-sm text-gray-500">NISN</p>
+                                <p class="font-medium">${siswa.nisn}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto mb-6">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mata Pelajaran</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nilai</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Predikat</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                `;
+                semesterData.forEach(nilai => {
+                    // Determine color based on grade
+                    let gradeColor = '';
+                    if (nilai.nilai >= 90) {
+                        gradeColor = 'text-green-600';
+                    } else if (nilai.nilai >= 80) {
+                        gradeColor = 'text-blue-600';
+                    } else if (nilai.nilai >= 70) {
+                        gradeColor = 'text-yellow-600';
+                    } else {
+                        gradeColor = 'text-red-600';
+                    }
+                    
+                    raporHtml += `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${nilai.mapel}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm ${gradeColor} font-bold">${nilai.nilai}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${nilai.predikat}</td>
+                        </tr>
+                    `;
+                });
+                raporHtml += `
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <div class="bg-purple-50 p-4 rounded-lg w-full md:w-1/3">
+                                <div class="flex justify-between items-center">
+                                    <p class="text-sm font-medium text-gray-700">Rata-rata Nilai</p>
+                                    <p class="text-xl font-bold text-purple-600">${averageNilai}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 flex justify-between items-center">
+                            <div class="text-center">
+                                <p class="text-sm text-gray-500 mb-8">Mengetahui</p>
+                                <p class="text-sm font-medium">Wali Kelas</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-sm text-gray-500 mb-8">Jakarta, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                <p class="text-sm font-medium">Orang Tua/Wali</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                if (raporContentContainerEl) {
+                    raporContentContainerEl.innerHTML = raporHtml;
+                }
+            }
+
+            function printReportCard() {
+                if (activeSemester) {
+                    window.print();
+                } else {
+                    alert('Silakan pilih semester rapor terlebih dahulu untuk dicetak.');
+                }
+            }
+
+            // --- Event Listeners ---
+            if (filterKelasEl) filterKelasEl.addEventListener('change', applyFilters);
+            if (filterJurusanEl) filterJurusanEl.addEventListener('change', applyFilters);
+            if (searchInputEl) searchInputEl.addEventListener('input', applyFilters);
+            if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', resetAllFilters);
+            if (closeModalBtn) closeModalBtn.addEventListener('click', () => {
+                modalEl.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+            if (printRaporBtn) printRaporBtn.addEventListener('click', printReportCard);
+
+            // Close modal when clicking outside
+            if (modalEl) {
+                modalEl.addEventListener('click', (e) => {
+                    if (e.target === modalEl) {
+                        modalEl.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            }
+
+            // Initial load
+            sortData(siswaData);
+            populateFilters();
+            applyFilters();
+        });
+    </script>
+</body>
+
+</html>

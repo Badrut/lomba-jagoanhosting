@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembagian Kelas - SMK Student Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        
+        /* Animation for cards */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        
+        /* Hover effect for cards */
+        .class-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .class-card {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+
+    <div class="min-h-screen">
+
+        <!-- Navigation (same as before) -->
+        <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md">
+            <div class="flex items-center space-x-6">
+                <img src="images/image.jpg" alt="SMK Logo" class="h-10 w-10">
+                <div class="flex flex-col">
+                    <label for="" class="text-lg font-semibold text-gray-800 leading-tight">SMKN 2</label>
+                    <label for="" class="text-sm text-gray-600 leading-tight">KARANGANYAR</label>
+                </div>
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                    <span id="active-indicator"
+                        class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+                    <a href="dashboard_wakakuri.html" id="dashboard-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="kelas.html" id="kelas-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17 14v6m-3-3h6M6 10h2m-2 4h2m-2 4h2m-2 4h2M12 4v16M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                        </svg>
+                        <span>Pembagian Kelas</span>
+                    </a>
+                    <a href="jadwal.html" id="jadwal-btn"
+                        class="relative flex items-center space-x-2 text-white font-semibold transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        <span>Pembuatan Jadwal</span>
+                    </a>
+                    <a href="pembimbing.html" id="pembimbing-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>Pembimbing PKL</span>
+                    </a>
+                    <a href="#" onclick="redirectToIndex()"
+                            class="relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3 3m0 0l-3 3m3-3H9" />
+                            </svg>
+                            <span>Logout</span>
+                        </a>
+
+                        <script>
+                            function redirectToIndex() {
+                                window.location.href = 'index.html'; 
+                            }
+                        </script>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <div class="relative">
+                    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div class="flex items-center space-x-2 border-2 border-gray-300 p-1 rounded-2xl">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Richardo" alt="Richardo"
+                        class="rounded-full h-10 w-10">
+                    <div>
+                        <div class="text-sm font-semibold text-gray-800">Richardo</div>
+                        <div class="text-xs text-gray-500">Student</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Improved Main Content -->
+        <div class="p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Column (8 cols) -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Header with Stats -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Pembagian Kelas</h1>
+                        <p class="text-gray-600">Kelola pembagian kelas untuk siswa SMKN 2 Karanganyar</p>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 w-full md:w-auto">
+                        <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-xs text-gray-500">Total Kelas</p>
+                            <p class="text-xl font-bold text-gray-800" id="total-kelas">0</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-xs text-gray-500">Total Siswa</p>
+                            <p class="text-xl font-bold text-gray-800" id="total-siswa">0</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-100">
+                            <p class="text-xs text-gray-500">Kelas Aktif</p>
+                            <p class="text-xl font-bold text-gray-800" id="kelas-aktif">X</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Class Card -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Tambah Kelas Baru</h2>
+                        <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                    </div>
+                    <form id="form-kelas" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="nama-kelas" class="block text-sm font-medium text-gray-700 mb-1">Nama Kelas</label>
+                                <input type="text" id="nama-kelas" name="nama-kelas"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
+                                    placeholder="Contoh: X TKJ 1" required>
+                            </div>
+                            <div>
+                                <label for="tingkat-kelas" class="block text-sm font-medium text-gray-700 mb-1">Tingkat</label>
+                                <select id="tingkat-kelas" name="tingkat-kelas"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
+                                    required>
+                                    <option value="X">Kelas X</option>
+                                    <option value="XI">Kelas XI</option>
+                                    <option value="XII">Kelas XII</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit"
+                                class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                                Tambah Kelas
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Class List Section -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Daftar Kelas</h2>
+                        <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+                            <button id="tab-x" class="px-4 py-1 text-sm font-medium rounded-md transition-colors">Kelas X</button>
+                            <button id="tab-xi" class="px-4 py-1 text-sm font-medium rounded-md transition-colors">Kelas XI</button>
+                            <button id="tab-xii" class="px-4 py-1 text-sm font-medium rounded-md transition-colors">Kelas XII</button>
+                        </div>
+                    </div>
+
+                    <div id="daftar-kelas" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Class cards will be inserted here -->
+                        <div class="text-center py-8 text-gray-500 col-span-2">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                            <p class="mt-2">Belum ada kelas yang ditambahkan</p>
+                            <p class="text-sm">Tambahkan kelas baru untuk memulai</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column (4 cols) -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- Calendar Widget -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <button class="text-gray-400 hover:text-gray-600 transition-colors">&lt;</button>
+                        <h3 class="text-md font-semibold text-gray-800">Agustus 2025</h3>
+                        <button class="text-gray-400 hover:text-gray-600 transition-colors">&gt;</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-xs text-gray-500">
+                        <span class="font-medium">M</span><span class="font-medium">S</span><span class="font-medium">S</span><span class="font-medium">R</span><span class="font-medium">K</span><span class="font-medium">J</span><span class="font-medium">S</span>
+                        <span class="text-gray-300">28</span><span class="text-gray-300">29</span><span class="text-gray-300">30</span><span class="text-gray-300">31</span>
+                        <span class="p-1.5 rounded-full">1</span><span class="p-1.5 rounded-full">2</span><span class="p-1.5 rounded-full">3</span>
+                        <span class="p-1.5 rounded-full">4</span><span class="p-1.5 rounded-full">5</span><span class="p-1.5 rounded-full">6</span><span class="p-1.5 rounded-full">7</span><span class="p-1.5 rounded-full bg-green-100 text-green-800 font-medium">8</span><span class="p-1.5 rounded-full">9</span>
+                        <span class="p-1.5 rounded-full">10</span><span class="p-1.5 rounded-full">11</span><span class="p-1.5 rounded-full">12</span><span class="p-1.5 rounded-full">13</span><span class="p-1.5 rounded-full">14</span><span class="p-1.5 rounded-full">15</span><span class="p-1.5 rounded-full">16</span>
+                        <span class="p-1.5 rounded-full">17</span><span class="p-1.5 rounded-full">18</span><span class="p-1.5 rounded-full">19</span><span class="p-1.5 rounded-full">20</span><span class="p-1.5 rounded-full">21</span><span class="p-1.5 rounded-full">22</span><span class="p-1.5 rounded-full">23</span>
+                        <span class="p-1.5 rounded-full">24</span><span class="p-1.5 rounded-full">25</span><span class="p-1.5 rounded-full">26</span><span class="p-1.5 rounded-full">27</span><span class="p-1.5 rounded-full">28</span><span class="p-1.5 rounded-full">29</span><span class="p-1.5 rounded-full">30</span>
+                        <span class="p-1.5 rounded-full">31</span><span class="text-gray-300">1</span><span class="text-gray-300">2</span><span class="text-gray-300">3</span><span class="text-gray-300">4</span><span class="text-gray-300">5</span><span class="text-gray-300">6</span>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="text-md font-semibold text-gray-800 mb-4">Aksi Cepat</h3>
+                    <div class="space-y-2">
+                        <button class="w-full flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                            <span class="text-sm font-medium text-gray-700">Ekspor Data Kelas</span>
+                            <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                        <button class="w-full flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                            <span class="text-sm font-medium text-gray-700">Impor Data Siswa</span>
+                            <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                        </button>
+                        <button class="w-full flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                            <span class="text-sm font-medium text-gray-700">Cetak Daftar Kelas</span>
+                            <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="text-md font-semibold text-gray-800 mb-4">Aktivitas Terkini</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3">
+                            <div class="flex-shrink-0 h-8 w-8 rounded-full bg-green-100 flex items-center justify-center">
+                                <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">Kelas baru ditambahkan</p>
+                                <p class="text-xs text-gray-500">X TKJ 1 - 5 menit yang lalu</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="flex-shrink-0 h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                <svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">5 siswa ditambahkan</p>
+                                <p class="text-xs text-gray-500">XI MM 2 - 1 jam yang lalu</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="flex-shrink-0 h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
+                                <svg class="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">Kelas dihapus</p>
+                                <p class="text-xs text-gray-500">XII RPL 3 - Kemarin</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Modal -->
+    <div id="modal-siswa" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-10 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-xl bg-white">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-gray-200">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900">Daftar Siswa</h3>
+                    <p class="text-sm text-gray-500">Kelas: <span id="modal-nama-kelas" class="font-medium text-gray-700"></span></p>
+                </div>
+                <button id="close-modal" class="text-gray-400 hover:text-gray-600 transition-colors rounded-full p-1">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="text-sm font-semibold text-gray-700">Daftar Siswa (<span id="jumlah-siswa">0</span>)</h4>
+                    <button id="export-siswa" class="text-xs text-green-600 hover:text-green-800 font-medium flex items-center gap-1">
+                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Ekspor
+                    </button>
+                </div>
+                
+                <div id="daftar-siswa-modal" class="bg-gray-50 rounded-lg p-3 max-h-60 overflow-y-auto custom-scrollbar">
+                    <ul id="siswa-list-modal" class="divide-y divide-gray-200">
+                        <!-- Students will be listed here -->
+                        <li class="py-2 text-center text-sm text-gray-500 italic">Belum ada siswa di kelas ini</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-gray-200">
+                <h4 class="text-md font-semibold text-gray-700 mb-3">Tambah Siswa Baru</h4>
+                <form id="form-siswa" class="space-y-4">
+                    <input type="hidden" id="kelas-id-siswa" name="kelas-id">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="nama-siswa" class="block text-sm font-medium text-gray-700 mb-1">Nama Siswa</label>
+                            <input type="text" id="nama-siswa" name="nama-siswa"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
+                                placeholder="Nama lengkap siswa" required>
+                        </div>
+                        <div>
+                            <label for="nis-siswa" class="block text-sm font-medium text-gray-700 mb-1">NIS</label>
+                            <input type="text" id="nis-siswa" name="nis-siswa"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all"
+                                placeholder="Nomor Induk Siswa" required>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-3">
+                        <button type="button" id="cancel-siswa" class="px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-1">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                            Tambah Siswa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Skrip Navbar (sama seperti sebelumnya)
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            
+            function moveIndicator(targetElement) {
+                if (!targetElement) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+                const newLeft = targetRect.left - menuRect.left;
+                const newWidth = targetRect.width;
+                activeIndicator.style.left = newLeft + 'px';
+                activeIndicator.style.width = newWidth + 'px';
+            }
+
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white', 'font-semibold');
+                    link.classList.add('text-gray-500', 'hover:text-gray-900');
+                });
+                if (targetElement) {
+                    targetElement.classList.add('text-white', 'font-semibold');
+                    targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+                }
+            }
+
+            const currentPage = window.location.pathname.split('/').pop();
+            const initialActiveLink = document.querySelector(`#nav-menu a[href="${currentPage}"]`);
+            if (initialActiveLink && window.innerWidth >= 1024) {
+                moveIndicator(initialActiveLink);
+                setActive(initialActiveLink);
+            } else if (window.innerWidth >= 1024) {
+                const dashboardBtn = document.getElementById('dashboard-btn');
+                if(dashboardBtn) {
+                    moveIndicator(dashboardBtn);
+                    setActive(dashboardBtn);
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (event) {
+                    if (window.innerWidth >= 1024) {
+                        moveIndicator(this);
+                        setActive(this);
+                    }
+                    navMenu.classList.add('hidden');
+                });
+            });
+
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActiveButton = document.querySelector('#nav-menu a.text-white');
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+
+            // --- FUNGSI UNTUK HALAMAN KELAS ---
+            const formKelas = document.getElementById('form-kelas');
+            const daftarKelasContainer = document.getElementById('daftar-kelas');
+            const modalSiswa = document.getElementById('modal-siswa');
+            const formSiswa = document.getElementById('form-siswa');
+            const closeBtnModal = document.getElementById('close-modal');
+            const cancelBtnModal = document.getElementById('cancel-siswa');
+            const modalNamaKelas = document.getElementById('modal-nama-kelas');
+            const siswaListModal = document.getElementById('siswa-list-modal');
+            const jumlahSiswa = document.getElementById('jumlah-siswa');
+            const totalKelasElement = document.getElementById('total-kelas');
+            const totalSiswaElement = document.getElementById('total-siswa');
+            const kelasAktifElement = document.getElementById('kelas-aktif');
+
+            const tabX = document.getElementById('tab-x');
+            const tabXI = document.getElementById('tab-xi');
+            const tabXII = document.getElementById('tab-xii');
+
+            let kelasData = JSON.parse(localStorage.getItem('kelasData')) || [];
+            let currentTingkat = 'X'; // Default tab yang aktif
+            let currentKelasId = null;
+
+            // Fungsi untuk menghitung statistik
+            function updateStats() {
+                // Total kelas
+                totalKelasElement.textContent = kelasData.length;
+                
+                // Total siswa
+                const totalSiswa = kelasData.reduce((total, kelas) => total + kelas.siswa.length, 0);
+                totalSiswaElement.textContent = totalSiswa;
+                
+                // Kelas aktif
+                kelasAktifElement.textContent = currentTingkat;
+            }
+
+            // Fungsi untuk mengaktifkan tab
+            function activateTab(tab) {
+                [tabX, tabXI, tabXII].forEach(t => {
+                    t.classList.remove('bg-white', 'shadow-sm', 'text-green-600');
+                    t.classList.add('text-gray-500', 'hover:text-gray-700');
+                });
+                tab.classList.add('bg-white', 'shadow-sm', 'text-green-600');
+                tab.classList.remove('text-gray-500', 'hover:text-gray-700');
+            }
+
+            // Fungsi untuk menampilkan daftar kelas berdasarkan tingkat
+            function renderKelas() {
+                daftarKelasContainer.innerHTML = '';
+                
+                const filteredKelas = kelasData.filter(kelas => kelas.tingkat === currentTingkat);
+                updateStats();
+
+                if (filteredKelas.length === 0) {
+                    daftarKelasContainer.innerHTML = `
+                        <div class="text-center py-8 text-gray-500 col-span-2 fade-in">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                            <p class="mt-2">Belum ada kelas untuk ${currentTingkat}</p>
+                            <p class="text-sm">Tambahkan kelas baru untuk memulai</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                filteredKelas.forEach((kelas, index) => {
+                    const card = document.createElement('div');
+                    card.classList.add('class-card', 'bg-white', 'p-4', 'rounded-xl', 'shadow-sm', 'border', 'border-gray-100', 'hover:border-green-200', 'transition-all', 'cursor-pointer', 'fade-in');
+                    card.style.animationDelay = `${index * 0.05}s`;
+                    card.dataset.id = kelas.id;
+                    
+                    // Determine badge color based on student count
+                    let badgeColor = 'bg-gray-100 text-gray-800';
+                    if (kelas.siswa.length > 25) badgeColor = 'bg-red-100 text-red-800';
+                    else if (kelas.siswa.length > 15) badgeColor = 'bg-yellow-100 text-yellow-800';
+                    else if (kelas.siswa.length > 0) badgeColor = 'bg-green-100 text-green-800';
+                    
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-lg font-bold text-gray-800">${kelas.nama}</h3>
+                                    <span class="text-xs px-2 py-1 rounded-full ${badgeColor}">${kelas.siswa.length} siswa</span>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">Jurusan: ${kelas.nama.split(' ')[1] || '-'}</p>
+                            </div>
+                            <button data-id="${kelas.id}" class="btn-hapus-kelas text-gray-400 hover:text-red-500 transition-colors p-1">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="mt-3 flex justify-between items-center">
+                            <span class="text-xs text-gray-500">ID: ${kelas.id}</span>
+                            <button class="text-xs text-green-600 hover:text-green-800 font-medium flex items-center gap-1">
+                                Lihat siswa
+                                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                    daftarKelasContainer.appendChild(card);
+                });
+            }
+
+            // Fungsi untuk menampilkan daftar siswa di modal
+            function renderSiswaModal(kelasId) {
+                const kelas = kelasData.find(k => k.id == kelasId);
+                siswaListModal.innerHTML = '';
+                
+                if (kelas && kelas.siswa.length > 0) {
+                    jumlahSiswa.textContent = kelas.siswa.length;
+                    
+                    kelas.siswa.forEach(siswa => {
+                        const li = document.createElement('li');
+                        li.classList.add('py-2', 'flex', 'justify-between', 'items-center');
+                        li.innerHTML = `
+                            <div>
+                                <span class="text-sm font-medium text-gray-800">${siswa.nama}</span>
+                                <span class="text-xs text-gray-500 block">NIS: ${siswa.nis}</span>
+                            </div>
+                            <button data-kelas-id="${kelas.id}" data-siswa-nis="${siswa.nis}" class="btn-hapus-siswa text-red-400 hover:text-red-600 transition-colors p-1">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        `;
+                        siswaListModal.appendChild(li);
+                    });
+                } else {
+                    jumlahSiswa.textContent = 0;
+                    siswaListModal.innerHTML = `
+                        <li class="py-3 text-center text-sm text-gray-500 italic">
+                            Belum ada siswa di kelas ini
+                        </li>
+                    `;
+                }
+            }
+
+            // Event listeners
+            formKelas.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const namaKelas = document.getElementById('nama-kelas').value.trim();
+                const tingkatKelas = document.getElementById('tingkat-kelas').value;
+                
+                if (namaKelas === '') {
+                    alert('Nama kelas tidak boleh kosong');
+                    return;
+                }
+
+                const newKelas = {
+                    id: Date.now().toString(),
+                    nama: namaKelas,
+                    tingkat: tingkatKelas,
+                    siswa: []
+                };
+
+                kelasData.push(newKelas);
+                localStorage.setItem('kelasData', JSON.stringify(kelasData));
+                
+                // Pindah ke tab tingkat yang baru ditambahkan
+                currentTingkat = tingkatKelas;
+                activateTab(document.getElementById(`tab-${tingkatKelas.toLowerCase()}`));
+                renderKelas();
+                formKelas.reset();
+                
+                // Show success feedback
+                const submitBtn = formKelas.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Berhasil!';
+                submitBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                submitBtn.classList.add('bg-green-500');
+                
+                setTimeout(() => {
+                    submitBtn.textContent = originalText;
+                    submitBtn.classList.remove('bg-green-500');
+                    submitBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                }, 2000);
+            });
+
+            daftarKelasContainer.addEventListener('click', function (e) {
+                // Handle delete class button
+                if (e.target.closest('.btn-hapus-kelas')) {
+                    const kelasId = e.target.closest('.btn-hapus-kelas').dataset.id;
+                    if (confirm('Apakah Anda yakin ingin menghapus kelas ini beserta semua siswanya?')) {
+                        kelasData = kelasData.filter(kelas => kelas.id != kelasId);
+                        localStorage.setItem('kelasData', JSON.stringify(kelasData));
+                        renderKelas();
+                    }
+                    return;
+                }
+                
+                // Handle click on class card
+                const card = e.target.closest('.class-card');
+                if (card) {
+                    currentKelasId = card.dataset.id;
+                    const kelas = kelasData.find(k => k.id == currentKelasId);
+                    
+                    modalNamaKelas.textContent = kelas.nama;
+                    document.getElementById('kelas-id-siswa').value = currentKelasId;
+                    renderSiswaModal(currentKelasId);
+                    
+                    // Show modal with animation
+                    modalSiswa.classList.remove('hidden');
+                    modalSiswa.querySelector('div').classList.add('animate-fadeInUp');
+                }
+            });
+
+            // Handle delete student from modal
+            siswaListModal.addEventListener('click', function(e) {
+                if (e.target.closest('.btn-hapus-siswa')) {
+                    const btn = e.target.closest('.btn-hapus-siswa');
+                    const kelasId = btn.dataset.kelasId;
+                    const siswaNis = btn.dataset.siswaNis;
+
+                    if (confirm('Apakah Anda yakin ingin menghapus siswa ini?')) {
+                        const kelasIndex = kelasData.findIndex(kelas => kelas.id == kelasId);
+                        if (kelasIndex > -1) {
+                            kelasData[kelasIndex].siswa = kelasData[kelasIndex].siswa.filter(siswa => siswa.nis !== siswaNis);
+                            localStorage.setItem('kelasData', JSON.stringify(kelasData));
+                            renderSiswaModal(kelasId);
+                            renderKelas();
+                        }
+                    }
+                }
+            });
+
+            // Close modal handlers
+            function closeModal() {
+                modalSiswa.classList.add('hidden');
+                formSiswa.reset();
+            }
+
+            closeBtnModal.addEventListener('click', closeModal);
+            cancelBtnModal.addEventListener('click', closeModal);
+
+            window.addEventListener('click', function (event) {
+                if (event.target === modalSiswa) {
+                    closeModal();
+                }
+            });
+
+            formSiswa.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const kelasId = document.getElementById('kelas-id-siswa').value;
+                const namaSiswa = document.getElementById('nama-siswa').value.trim();
+                const nisSiswa = document.getElementById('nis-siswa').value.trim();
+
+                if (namaSiswa === '' || nisSiswa === '') {
+                    alert('Nama dan NIS siswa harus diisi');
+                    return;
+                }
+
+                const kelasIndex = kelasData.findIndex(kelas => kelas.id == kelasId);
+                if (kelasIndex > -1) {
+                    // Check if NIS already exists
+                    const nisExists = kelasData[kelasIndex].siswa.some(siswa => siswa.nis === nisSiswa);
+                    if (nisExists) {
+                        alert('NIS sudah terdaftar untuk siswa lain');
+                        return;
+                    }
+                    
+                    kelasData[kelasIndex].siswa.push({ 
+                        nama: namaSiswa, 
+                        nis: nisSiswa 
+                    });
+                    localStorage.setItem('kelasData', JSON.stringify(kelasData));
+                    renderSiswaModal(kelasId);
+                    renderKelas();
+                    formSiswa.reset();
+                    
+                    // Show success feedback
+                    const submitBtn = formSiswa.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.textContent;
+                    submitBtn.textContent = 'Ditambahkan!';
+                    submitBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    submitBtn.classList.add('bg-green-500');
+                    
+                    setTimeout(() => {
+                        submitBtn.textContent = originalText;
+                        submitBtn.classList.remove('bg-green-500');
+                        submitBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    }, 2000);
+                }
+            });
+
+            // Tab event listeners
+            tabX.addEventListener('click', () => {
+                currentTingkat = 'X';
+                activateTab(tabX);
+                renderKelas();
+            });
+
+            tabXI.addEventListener('click', () => {
+                currentTingkat = 'XI';
+                activateTab(tabXI);
+                renderKelas();
+            });
+
+            tabXII.addEventListener('click', () => {
+                currentTingkat = 'XII';
+                activateTab(tabXII);
+                renderKelas();
+            });
+
+            // Initialize
+            activateTab(tabX);
+            renderKelas();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Pengaduan - Dashboard Orang Tua</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .complaint-card {
+            transition: all 0.2s ease;
+        }
+        
+        .complaint-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .dropdown-enter {
+            animation: dropdownEnter 0.2s ease-out forwards;
+        }
+        
+        .dropdown-exit {
+            animation: dropdownExit 0.15s ease-in forwards;
+        }
+        
+        @keyframes dropdownEnter {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes dropdownExit {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="container mx-auto px-4 md:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-4 md:space-x-8">
+                <img src="smk.png" alt="Logo" width="50px" height="50px" class="flex-shrink-0">
+
+                <div class="hidden lg:flex items-center space-x-6 text-gray-600">
+                    <a href="index.html"
+                        class="inline-flex items-center space-x-2 font-medium hover:text-green-600 transition-colors duration-200">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="lihat-laporan.html"
+                        class="inline-flex items-center space-x-2 px-4 py-2 bg-green-500 text-white rounded-xl font-medium transition-colors duration-200">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative flex items-center space-x-4">
+                <button class="relative text-gray-500 hover:text-green-600 transition-colors duration-200">
+                    <i class="fas fa-bell h-6 w-6"></i>
+                    <span
+                        class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translateX(1/2) -translateY(1/2) bg-red-600 rounded-full">1</span>
+                </button>
+                <button id="profile-dropdown-btn"
+                    class="flex items-center space-x-2 cursor-pointer border-2 border-gray-200 p-1 rounded-2xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500 transition-colors duration-200">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Budi" alt="Budi Hartono"
+                        class="rounded-xl h-10 w-10">
+                    <div class="hidden md:block text-left mr-2">
+                        <div class="text-sm font-semibold text-gray-800">Budi Hartono</div>
+                        <div class="text-xs text-gray-500">Wali dari Ahmad Budi</div>
+                    </div>
+                    <i id="dropdown-arrow" class="fas fa-chevron-down text-gray-500 transition-transform duration-200"></i>
+                </button>
+                <div id="profile-dropdown-menu"
+                    class="hidden absolute right-0 top-full mt-2 w-56 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50 py-1 overflow-hidden">
+                    <a href="#"
+                        class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-user-circle mr-2 text-gray-500"></i> Profil Saya
+                    </a>
+                    <div class="border-t border-gray-100"></div>
+                    <a href="../login.html"
+                        class="block px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors duration-200">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 md:px-8 py-8 flex-1">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <!-- Header Section -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 space-y-4 sm:space-y-0">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Riwayat Laporan Pengaduan</h2>
+                    <p class="text-sm text-gray-500 mt-1">Daftar lengkap pengaduan yang telah Anda ajukan</p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <!-- Filter Button -->
+                    <div class="relative">
+                        <button id="filter-btn"
+                            class="flex items-center px-4 py-2 bg-white text-gray-700 rounded-xl border border-gray-300 text-sm font-medium hover:bg-gray-50 hover:border-gray-400 transition-all">
+                            <i class="fas fa-filter mr-2 text-gray-500"></i>Filter
+                            <i class="fas fa-chevron-down ml-2 text-xs text-gray-500"></i>
+                        </button>
+                        <div id="filter-menu"
+                            class="hidden absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50 py-1">
+                            <div class="py-1" role="menu" aria-orientation="vertical">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Semua Status</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Dalam Proses</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Selesai</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Ditolak</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sort Button -->
+                    <div class="relative">
+                        <button id="sort-btn"
+                            class="flex items-center px-4 py-2 bg-white text-gray-700 rounded-xl border border-gray-300 text-sm font-medium hover:bg-gray-50 hover:border-gray-400 transition-all">
+                            <i class="fas fa-sort mr-2 text-gray-500"></i>Urutkan
+                            <i class="fas fa-chevron-down ml-2 text-xs text-gray-500"></i>
+                        </button>
+                        <div id="sort-menu"
+                            class="hidden absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50 py-1">
+                            <div class="py-1" role="menu" aria-orientation="vertical">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Tanggal Terbaru</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Tanggal Terlama</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Judul (A-Z)</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-2xl border border-green-200 text-center">
+                    <span class="text-2xl font-bold text-green-600">4</span>
+                    <p class="text-sm text-gray-600 mt-1">Total Laporan</p>
+                </div>
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-4 rounded-2xl border border-orange-200 text-center">
+                    <span class="text-2xl font-bold text-orange-500">1</span>
+                    <p class="text-sm text-gray-600 mt-1">Dalam Proses</p>
+                </div>
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-2xl border border-blue-200 text-center">
+                    <span class="text-2xl font-bold text-blue-500">3</span>
+                    <p class="text-sm text-gray-600 mt-1">Selesai</p>
+                </div>
+                <div class="bg-gradient-to-br from-red-50 to-red-100 p-4 rounded-2xl border border-red-200 text-center">
+                    <span class="text-2xl font-bold text-red-500">0</span>
+                    <p class="text-sm text-gray-600 mt-1">Ditolak</p>
+                </div>
+            </div>
+
+            <!-- Complaint List -->
+            <div class="space-y-4">
+                <!-- Complaint Card 1 -->
+                <div class="complaint-card bg-white p-5 rounded-2xl border border-gray-200 hover:border-green-300 transition-all duration-200 cursor-pointer">
+                    <div class="flex flex-col md:flex-row md:items-center">
+                        <div class="flex items-center space-x-4 flex-1">
+                            <div class="flex-shrink-0">
+                                <div class="h-12 w-12 rounded-full bg-orange-100 flex items-center justify-center">
+                                    <i class="fas fa-exclamation-circle text-orange-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-base font-semibold text-gray-800 truncate">Fasilitas Laboratorium Kurang Memadai</h3>
+                                <div class="flex items-center flex-wrap gap-x-2 mt-1">
+                                    <span class="text-xs text-gray-500">#234567</span>
+                                    <span class="text-xs text-gray-500">•</span>
+                                    <span class="text-xs text-gray-500">5 Agustus 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 md:mt-0 md:ml-4 md:text-right">
+                            <span class="status-badge bg-orange-100 text-orange-800">Dalam Proses</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 pl-16">
+                        <p class="text-sm text-gray-600 line-clamp-2">Laboratorium komputer di sekolah memiliki peralatan yang sudah usang dan tidak memadai untuk praktikum siswa kelas 11 IPA. Banyak komputer yang rusak dan perlu diperbarui untuk mendukung pembelajaran.</p>
+                    </div>
+                </div>
+
+                <!-- Complaint Card 2 -->
+                <div class="complaint-card bg-white p-5 rounded-2xl border border-gray-200 hover:border-green-300 transition-all duration-200 cursor-pointer">
+                    <div class="flex flex-col md:flex-row md:items-center">
+                        <div class="flex items-center space-x-4 flex-1">
+                            <div class="flex-shrink-0">
+                                <div class="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-base font-semibold text-gray-800 truncate">Masalah Biaya Ekstrakurikuler</h3>
+                                <div class="flex items-center flex-wrap gap-x-2 mt-1">
+                                    <span class="text-xs text-gray-500">#234566</span>
+                                    <span class="text-xs text-gray-500">•</span>
+                                    <span class="text-xs text-gray-500">10 Agustus 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 md:mt-0 md:ml-4 md:text-right">
+                            <span class="status-badge bg-green-100 text-green-800">Selesai</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 pl-16">
+                        <p class="text-sm text-gray-600 line-clamp-2">Biaya ekstrakurikuler basket yang tiba-tiba naik tanpa pemberitahuan sebelumnya. Setelah pengaduan ini, sekolah memberikan penjelasan dan menyesuaikan biaya kembali ke tarif semula.</p>
+                    </div>
+                </div>
+
+                <!-- Complaint Card 3 -->
+                <div class="complaint-card bg-white p-5 rounded-2xl border border-gray-200 hover:border-green-300 transition-all duration-200 cursor-pointer">
+                    <div class="flex flex-col md:flex-row md:items-center">
+                        <div class="flex items-center space-x-4 flex-1">
+                            <div class="flex-shrink-0">
+                                <div class="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center">
+                                    <i class="fas fa-times-circle text-red-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-base font-semibold text-gray-800 truncate">Keluhan tentang Jadwal Pelajaran</h3>
+                                <div class="flex items-center flex-wrap gap-x-2 mt-1">
+                                    <span class="text-xs text-gray-500">#234565</span>
+                                    <span class="text-xs text-gray-500">•</span>
+                                    <span class="text-xs text-gray-500">28 Juli 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 md:mt-0 md:ml-4 md:text-right">
+                            <span class="status-badge bg-red-100 text-red-800">Ditolak</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 pl-16">
+                        <p class="text-sm text-gray-600 line-clamp-2">Jadwal pelajaran yang terlalu padat di hari Jumat membuat siswa kelelahan. Namun setelah ditinjau ulang, jadwal tersebut sudah sesuai dengan kurikulum dan kebutuhan pembelajaran.</p>
+                    </div>
+                </div>
+
+                <!-- Complaint Card 4 -->
+                <div class="complaint-card bg-white p-5 rounded-2xl border border-gray-200 hover:border-green-300 transition-all duration-200 cursor-pointer">
+                    <div class="flex flex-col md:flex-row md:items-center">
+                        <div class="flex items-center space-x-4 flex-1">
+                            <div class="flex-shrink-0">
+                                <div class="h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-base font-semibold text-gray-800 truncate">Perundungan di Kelas</h3>
+                                <div class="flex items-center flex-wrap gap-x-2 mt-1">
+                                    <span class="text-xs text-gray-500">#234564</span>
+                                    <span class="text-xs text-gray-500">•</span>
+                                    <span class="text-xs text-gray-500">20 Juli 2024</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3 md:mt-0 md:ml-4 md:text-right">
+                            <span class="status-badge bg-green-100 text-green-800">Selesai</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 pl-16">
+                        <p class="text-sm text-gray-600 line-clamp-2">Ada beberapa siswa yang melakukan perundungan terhadap anak saya di kelas. Setelah laporan ini, sekolah segera mengambil tindakan dengan memberikan pembinaan kepada siswa yang bersangkutan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="mt-8 flex items-center justify-between">
+                <div class="text-sm text-gray-500">
+                    Menampilkan 1-4 dari 4 laporan
+                </div>
+                <div class="flex space-x-2">
+                    <button class="px-3 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-50" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="px-3 py-1 rounded-lg bg-green-500 text-white font-medium">
+                        1
+                    </button>
+                    <button class="px-3 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
+                        2
+                    </button>
+                    <button class="px-3 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
+                        3
+                    </button>
+                    <button class="px-3 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Dropdown Functionality
+        const dropdownButton = document.getElementById('profile-dropdown-btn');
+        const dropdownMenu = document.getElementById('profile-dropdown-menu');
+        const dropdownArrow = document.getElementById('dropdown-arrow');
+
+        dropdownButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            if (dropdownMenu.classList.contains('hidden')) {
+                // Show dropdown with animation
+                dropdownMenu.classList.remove('hidden');
+                dropdownMenu.classList.add('dropdown-enter');
+                dropdownArrow.classList.add('rotate-180');
+                
+                // Remove animation class after it completes
+                setTimeout(() => {
+                    dropdownMenu.classList.remove('dropdown-enter');
+                }, 200);
+            } else {
+                // Hide dropdown with animation
+                dropdownMenu.classList.add('dropdown-exit');
+                dropdownArrow.classList.remove('rotate-180');
+                
+                // Remove dropdown after animation completes
+                setTimeout(() => {
+                    dropdownMenu.classList.add('hidden');
+                    dropdownMenu.classList.remove('dropdown-exit');
+                }, 150);
+            }
+        });
+
+        // Filter Dropdown Functionality
+        const filterButton = document.getElementById('filter-btn');
+        const filterMenu = document.getElementById('filter-menu');
+
+        filterButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            filterMenu.classList.toggle('hidden');
+            sortMenu.classList.add('hidden');
+        });
+
+        // Sort Dropdown Functionality
+        const sortButton = document.getElementById('sort-btn');
+        const sortMenu = document.getElementById('sort-menu');
+
+        sortButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sortMenu.classList.toggle('hidden');
+            filterMenu.classList.add('hidden');
+        });
+
+        // Close all dropdowns when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!dropdownButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                if (!dropdownMenu.classList.contains('hidden')) {
+                    dropdownMenu.classList.add('dropdown-exit');
+                    dropdownArrow.classList.remove('rotate-180');
+                    
+                    setTimeout(() => {
+                        dropdownMenu.classList.add('hidden');
+                        dropdownMenu.classList.remove('dropdown-exit');
+                    }, 150);
+                }
+            }
+            
+            if (!filterButton.contains(e.target) && !filterMenu.contains(e.target)) {
+                filterMenu.classList.add('hidden');
+            }
+            
+            if (!sortButton.contains(e.target) && !sortMenu.contains(e.target)) {
+                sortMenu.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>

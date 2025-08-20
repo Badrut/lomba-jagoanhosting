@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Siswa - TEFA Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+
+        .nav-link.active {
+            background-color: #16a34a;
+            color: white;
+        }
+
+        .nav-link:hover {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .project-status-badge {
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-on-track {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-at-risk {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background-color: #e0f2fe;
+            color: #075985;
+        }
+
+        /* Fade-in animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Modal styles */
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-container {
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-container {
+            transform: scale(1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div class="min-h-screen">
+        <nav class="flex items-center justify-between px-6 py-4 bg-white shadow-lg relative z-50">
+            <div class="flex items-center space-x-6">
+                <div class="flex items-center space-x-3">
+                    <img src="images/image.jpg" alt="SMK Logo" class="h-12 w-12 rounded-full">
+                    <div class="hidden lg:block">
+                        <label class="text-xl font-bold text-gray-800 leading-tight">TEFA</label>
+                        <label class="text-sm text-gray-600 leading-tight block">SMKN 2 KARANGANYAR</label>
+                    </div>
+                </div>
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-lg lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                    <a href="dashboard_siswa.html" id="dashboard-btn"
+                        class="nav-link relative flex items-center space-x-2 text-white font-semibold bg-green-600 transition-colors duration-300 rounded-2xl py-2 px-4 z-20 active">
+                        <i data-feather="home" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="proyek_saya.html" id="proyek-btn"
+                        class="nav-link relative flex items-center space-x-2 text-gray-600 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="folder" class="w-5 h-5"></i>
+                        <span>Proyek Saya</span>
+                    </a>
+                    <a href="riwayat_tugas.html" id="tugas-btn"
+                        class="nav-link relative flex items-center space-x-2 text-gray-600 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="check-square" class="w-5 h-5"></i>
+                        <span>Riwayat Tugas</span>
+                    </a>
+                    <a href="#" id="logout-btn"
+                        class="nav-link relative flex items-center space-x-2 text-gray-600 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="log-out" class="w-5 h-5"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-6">
+                <div class="relative">
+                    <button id="notif-btn" class="text-gray-400 hover:text-gray-600">
+                        <i data-feather="bell" class="w-6 h-6"></i>
+                    </button>
+                    <span
+                        class="absolute top-0 right-0 block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div class="flex items-center space-x-3 border-2 border-gray-200 p-1.5 rounded-2xl">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Budi" alt="Budi"
+                        class="rounded-full h-10 w-10">
+                    <div>
+                        <div class="text-sm font-semibold text-gray-800">Budi Santoso</div>
+                        <div class="text-xs text-gray-500">XI Rekayasa Perangkat Lunak</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-6 md:p-10 space-y-8">
+            <div class="p-8 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl text-white shadow-lg fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl font-bold">Halo, Budi Santoso!</h1>
+                        <p class="mt-2 text-green-100">Selamat datang kembali di dashboard TEFA. Pantau proyekmu dengan
+                            lebih mudah!</p>
+                    </div>
+                    <i data-feather="activity" class="w-14 h-14 text-green-200 opacity-60"></i>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div
+                    class="card bg-white p-6 rounded-2xl shadow-md border border-gray-100 flex items-center justify-between fade-in">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-600">Tugas Belum Selesai</h3>
+                        <p class="text-4xl font-bold text-gray-800 mt-2">2</p>
+                    </div>
+                    <i data-feather="x-circle" class="w-12 h-12 text-red-500 opacity-80"></i>
+                </div>
+                <div
+                    class="card bg-white p-6 rounded-2xl shadow-md border border-gray-100 flex items-center justify-between fade-in">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-600">Proyek Berjalan</h3>
+                        <p class="text-4xl font-bold text-gray-800 mt-2">2</p>
+                    </div>
+                    <i data-feather="codepen" class="w-12 h-12 text-green-500 opacity-80"></i>
+                </div>
+                <div
+                    class="card bg-white p-6 rounded-2xl shadow-md border border-gray-100 flex items-center justify-between fade-in">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-600">Proyek Selesai</h3>
+                        <p class="text-4xl font-bold text-gray-800 mt-2">3</p>
+                    </div>
+                    <i data-feather="check-circle" class="w-12 h-12 text-green-500 opacity-80"></i>
+                </div>
+            </div>
+
+            <div class="fade-in">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Proyek Saya</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card bg-white p-6 rounded-2xl shadow-md border border-gray-100">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-semibold text-gray-800">Website E-Commerce Kriya Batik</h4>
+                            <span class="project-status-badge status-on-track">Sesuai Target</span>
+                        </div>
+                        <p class="text-sm text-gray-500">Membangun toko online untuk menjual produk batik dari jurusan
+                            Kriya.</p>
+                        <div class="mt-4">
+                            <p class="text-sm font-medium text-gray-700">Kemajuan Proyek</p>
+                            <div class="w-full bg-gray-200 rounded-full h-3 mt-2">
+                                <div class="bg-green-500 h-3 rounded-full" style="width: 75%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">75% Selesai</p>
+                        </div>
+                        <div class="mt-4 flex flex-wrap items-center text-xs text-gray-600">
+                            <div class="flex items-center mr-4">
+                                <i data-feather="calendar" class="w-4 h-4 mr-1 text-gray-400"></i>
+                                <span>Deadline: 30 Oktober 2025</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex space-x-2">
+                            <button
+                                class="detail-btn flex-1 bg-green-50 text-green-700 py-2 rounded-full text-sm font-medium hover:bg-green-100 transition-colors">
+                                Detail Proyek
+                            </button>
+                            <button
+                                class="bg-gray-100 text-gray-700 p-2 rounded-full hover:bg-gray-200 transition-colors">
+                                <i data-feather="more-vertical" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card bg-white p-6 rounded-2xl shadow-md border border-gray-100">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-semibold text-gray-800">Aplikasi POS Kantin Sekolah</h4>
+                            <span class="project-status-badge status-at-risk">Berisiko</span>
+                        </div>
+                        <p class="text-sm text-gray-500">Sistem kasir digital untuk memproses transaksi di kantin
+                            sekolah.</p>
+                        <div class="mt-4">
+                            <p class="text-sm font-medium text-gray-700">Kemajuan Proyek</p>
+                            <div class="w-full bg-gray-200 rounded-full h-3 mt-2">
+                                <div class="bg-yellow-500 h-3 rounded-full" style="width: 40%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">40% Selesai</p>
+                        </div>
+                        <div class="mt-4 flex flex-wrap items-center text-xs text-gray-600">
+                            <div class="flex items-center mr-4">
+                                <i data-feather="calendar" class="w-4 h-4 mr-1 text-gray-400"></i>
+                                <span>Deadline: 15 Desember 2025</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex space-x-2">
+                            <button
+                                class="detail-btn flex-1 bg-yellow-50 text-yellow-700 py-2 rounded-full text-sm font-medium hover:bg-yellow-100 transition-colors">
+                                Detail Proyek
+                            </button>
+                            <button
+                                class="bg-gray-100 text-gray-700 p-2 rounded-full hover:bg-gray-200 transition-colors">
+                                <i data-feather="more-vertical" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fade-in">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Tugas Mendatang</h2>
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100">
+                    <ul class="divide-y divide-gray-200">
+                        <li class="py-4 flex items-center justify-between">
+                            <div>
+                                <h4 class="text-base font-semibold text-gray-800">Merancang database untuk Aplikasi POS
+                                </h4>
+                                <p class="text-sm text-gray-500 mt-1">Proyek: Aplikasi POS Kantin Sekolah</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="text-sm font-medium text-red-500">
+                                    Deadline: Besok, 21 Agustus
+                                </div>
+                                <button
+                                    class="task-btn bg-green-600 text-white p-2 rounded-full hover:bg-green-700 transition-colors">
+                                    <i data-feather="check-circle" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </li>
+                        <li class="py-4 flex items-center justify-between">
+                            <div>
+                                <h4 class="text-base font-semibold text-gray-800">Menulis kode untuk fitur keranjang
+                                    belanja</h4>
+                                <p class="text-sm text-gray-500 mt-1">Proyek: Website E-Commerce Kriya Batik</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="text-sm font-medium text-gray-600">
+                                    Deadline: 25 Agustus
+                                </div>
+                                <button
+                                    class="task-btn bg-green-600 text-white p-2 rounded-full hover:bg-green-700 transition-colors">
+                                    <i data-feather="check-circle" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div id="notif-modal"
+        class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 opacity-0 invisible">
+        <div class="modal-container bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <div class="flex justify-between items-center pb-4 border-b">
+                <h3 class="text-xl font-bold text-gray-800">Notifikasi</h3>
+                <button class="modal-close text-gray-400 hover:text-gray-600">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="py-4">
+                <div class="p-3 bg-green-50 rounded-lg mb-3">
+                    <p class="text-sm text-green-800">Guru telah memberikan feedback pada tugasmu</p>
+                    <p class="text-xs text-green-600 mt-1">2 jam yang lalu</p>
+                </div>
+                <div class="p-3 bg-blue-50 rounded-lg mb-3">
+                    <p class="text-sm text-blue-800">Deadline tugas "Merancang Database" besok</p>
+                    <p class="text-xs text-blue-600 mt-1">5 jam yang lalu</p>
+                </div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-sm text-gray-800">Pengingat: Meeting proyek hari Jumat pukul 10.00</p>
+                    <p class="text-xs text-gray-600 mt-1">1 hari yang lalu</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Detail Modal -->
+    <div id="project-modal"
+        class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 opacity-0 invisible">
+        <div class="modal-container bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6">
+            <div class="flex justify-between items-center pb-4 border-b">
+                <h3 class="text-xl font-bold text-gray-800" id="modal-project-title">Detail Proyek</h3>
+                <button class="modal-close text-gray-400 hover:text-gray-600">
+                    <i data-feather="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="py-4">
+                <div class="mb-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Deskripsi</h4>
+                    <p class="text-gray-600 mt-2" id="modal-project-desc"></p>
+                </div>
+                <div class="mb-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Progress</h4>
+                    <div class="w-full bg-gray-200 rounded-full h-3 mt-2">
+                        <div class="bg-green-500 h-3 rounded-full" id="modal-project-progress-bar"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1" id="modal-project-progress-text"></p>
+                </div>
+                <div class="mb-4">
+                    <h4 class="text-lg font-semibold text-gray-800">Tim</h4>
+                    <div class="flex mt-2 space-x-2">
+                        <div class="flex items-center bg-green-50 px-3 py-1 rounded-full">
+                            <span class="text-sm text-green-800">Budi Santoso</span>
+                        </div>
+                        <div class="flex items-center bg-blue-50 px-3 py-1 rounded-full">
+                            <span class="text-sm text-blue-800">Siti Nurhaliza</span>
+                        </div>
+                        <div class="flex items-center bg-purple-50 px-3 py-1 rounded-full">
+                            <span class="text-sm text-purple-800">Rian Pratama</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 pt-4 border-t">
+                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                    Lihat Detail Lengkap
+                </button>
+                <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                    Kerjakan Tugas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            feather.replace();
+
+            // Navigation active state
+            const navLinks = document.querySelectorAll('.nav-link');
+            const currentPath = window.location.pathname.split('/').pop() || 'dashboard_siswa.html';
+
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Hamburger menu
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            // Notification button
+            const notifBtn = document.getElementById('notif-btn');
+            const notifModal = document.getElementById('notif-modal');
+
+            notifBtn.addEventListener('click', function () {
+                notifModal.classList.add('active');
+            });
+
+            // Detail project buttons
+            const detailBtns = document.querySelectorAll('.detail-btn');
+            const projectModal = document.getElementById('project-modal');
+
+            detailBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const projectCard = this.closest('.card');
+                    const title = projectCard.querySelector('h4').textContent;
+                    const desc = projectCard.querySelector('p').textContent;
+                    const progress = projectCard.querySelector('.bg-green-500, .bg-yellow-500').style.width;
+                    const progressText = projectCard.querySelector('.text-xs').textContent;
+
+                    document.getElementById('modal-project-title').textContent = title;
+                    document.getElementById('modal-project-desc').textContent = desc;
+                    document.getElementById('modal-project-progress-bar').style.width = progress;
+                    document.getElementById('modal-project-progress-text').textContent = progressText;
+
+                    projectModal.classList.add('active');
+                });
+            });
+
+            // Task completion buttons
+            const taskBtns = document.querySelectorAll('.task-btn');
+
+            taskBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const taskItem = this.closest('li');
+                    const taskTitle = taskItem.querySelector('h4').textContent;
+
+                    if (confirm(`Tandai tugas "${taskTitle}" sebagai selesai?`)) {
+                        taskItem.style.opacity = '0.6';
+                        this.innerHTML = '<i data-feather="check" class="w-4 h-4"></i>';
+                        feather.replace();
+                        this.classList.remove('bg-green-600');
+                        this.classList.add('bg-gray-400');
+                    }
+                });
+            });
+
+            // Logout button
+            const logoutBtn = document.getElementById('logout-btn');
+
+            logoutBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (confirm('Apakah Anda yakin ingin logout?')) {
+                    alert('Logout berhasil!');
+                    // Redirect would happen here
+                    // window.location.href = 'index.html';
+                }
+            });
+
+            // Modal close buttons
+            const modalCloseBtns = document.querySelectorAll('.modal-close');
+
+            modalCloseBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const modal = this.closest('.modal');
+                    modal.classList.remove('active');
+                });
+            });
+
+            // Close modal when clicking outside
+            const modals = document.querySelectorAll('.modal');
+
+            modals.forEach(modal => {
+                modal.addEventListener('click', function (e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                    }
+                });
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

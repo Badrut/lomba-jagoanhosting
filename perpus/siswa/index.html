@@ -1,0 +1,1223 @@
+
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Perpustakaan SMK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+
+        .book-cover {
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+        }
+
+        .modal {
+            transition: opacity 300ms ease-in-out, visibility 300ms ease-in-out;
+        }
+
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            transition: transform 300ms ease-in-out;
+        }
+
+        .modal:not(.open) .modal-content {
+            transform: translateY(-20px);
+        }
+        
+        .library-card {
+            background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .due-soon {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            transition: transform 0.3s ease;
+        }
+        
+        .category-chip {
+            transition: all 0.3s ease;
+        }
+        
+        .category-chip:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+
+        <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md fixed top-0 left-0 right-0 z-50">
+            <div class="flex items-center space-x-6">
+                <img src="/images/logo.png" alt="Logo" width="50" height="50" />
+
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-2 bg-white lg:bg-transparent shadow-md lg:shadow-none p-2 lg:p-0 hidden flex-col lg:flex-row space-y-2 lg:space-y-0 rounded-2xl">
+                    <span id="active-indicator"
+                        class="hidden lg:block absolute h-full bg-green-500/20 rounded-2xl active-indicator z-10"></span>
+
+                    <a href="#dashboard" data-target="section-dashboard"
+                        class="nav-link relative flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10h14V10" />
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="#katalog" data-target="section-katalog"
+                        class="nav-link relative flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14V7H5z" />
+                        </svg>
+                        <span>Katalog</span>
+                    </a>
+
+                     <a href="#history" data-target="section-history"
+                        class="nav-link relative flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Riwayat</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <div class="relative">
+                    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div id="profile-trigger"
+                    class="flex items-center space-x-2 cursor-pointer border-2 border-gray-300 p-1 rounded-2xl">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Richardo" alt="Richardo"
+                        class="rounded-2xl h-10 w-10" />
+                    <div>
+                        <div class="text-sm font-semibold text-gray-800">mia</div>
+                        <div class="text-xs text-gray-500">Student</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="p-4 md:p-8 md:mt-14 space-y-8">
+
+            <section id="section-dashboard" class="space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8">
+                    <div class="lg:col-span-8 space-y-8">
+                       <div class="bg-white p-4 md:p-6 rounded-3xl shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="flex items-center space-x-4">
+                                <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Mia" alt="Mia Williams"
+                                    class="h-20 w-20 md:h-24 md:w-24 rounded-full border-4 border-gray-200" />
+                                <div>
+                                    <h2 class="text-xl md:text-2xl font-bold text-gray-800">Welcome, Mia Williams 👋
+                                    </h2>
+                                    <p class="text-sm text-gray-600 mt-1">Hello Mia, Selamat datang di perpustakaan!
+                                    </p>
+                                    <div class="mt-2 flex items-center space-x-3 text-xs text-gray-500">
+                                        <span class="flex items-center space-x-1">
+                                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+                                                <path d="M15 10a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            </svg>
+                                            <span>Grade 12</span>
+                                        </span>
+                                        <span class="flex items-center space-x-1">
+                                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M8 7V3m8 4V3m-9 8h10M5 21h14V7H5z" />
+                                            </svg>
+                                            <span>Born: Nov 25, 2009</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="flex flex-col items-center justify-center text-center">
+                                    <span class="text-lg md:text-xl font-bold text-blue-500">2</span>
+                                    <p class="text-xs md:text-sm text-gray-500">Buku Dipinjam</p>
+                                </div>
+                                <div class="flex flex-col items-center justify-center text-center">
+                                    <span class="text-lg md:text-xl font-bold text-purple-500">4</span>
+                                    <p class="text-xs md:text-sm text-gray-500">History Peminjaman</p>
+                                </div>
+                                <div class="flex flex-col items-center justify-center text-center">
+                                    <span class="text-lg md:text-xl font-bold text-orange-500">0</span>
+                                    <p class="text-xs md:text-sm text-gray-500">Buku Terlambat</p>
+                                </div>
+                                <div class="flex flex-col items-center justify-center text-center">
+                                    <span class="text-lg md:text-xl font-bold text-pink-500">50</span>
+                                    <p class="text-xs md:text-sm text-gray-500">Reward Poin</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Borrowed Books Section -->
+                        <div class="bg-white p-6 rounded-3xl shadow-sm">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                    <svg class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 6.253v13m0-13C10.832 5.483 9.22 5 7.5 5A4.5 4.5 0 003 9.5a4.5 4.5 0 004.5 4.5c1.72 0 3.332-.483 4.5-1.253m0-13C13.168 5.483 14.78 5 16.5 5A4.5 4.5 0 0121 9.5a4.5 4.5 0 01-4.5 4.5c-1.72 0-3.332-.483-4.5-1.253" />
+                                    </svg>
+                                    Buku yang Dipinjam
+                                </h3>
+                                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">2 Aktif</span>
+                            </div>
+                            
+                            <div class="space-y-4" id="borrowed-list">
+                                <div class="due-soon bg-red-50 p-4 rounded-2xl border border-red-200 flex items-center justify-between space-x-4">
+                                    <div class="flex items-center space-x-4">
+                                        <img src="https://i.pinimg.com/736x/b4/35/1a/b4351a89b6be3e1e7ded7ad6994217dd.jpg"
+                                            alt="Cover Buku Pengantar Kecerdasan Buatan"
+                                            class="w-14 h-20 rounded-lg object-cover shadow-sm">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-800">Pengantar Kecerdasan Buatan</p>
+                                            <div class="flex items-center mt-1 space-x-2">
+                                                <span class="text-xs px-2 py-0.5 bg-red-100 text-red-800 rounded-full">Jatuh tempo 2 hari</span>
+                                                <span class="text-xs text-gray-500">Tenggat: 20 Agu 2025</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button
+                                        class="extend-btn text-xs font-medium text-white bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded-lg transition-colors">
+                                        Perpanjang
+                                    </button>
+                                </div>
+                                
+                                <div class="bg-gray-50 p-4 rounded-2xl flex items-center justify-between space-x-4">
+                                    <div class="flex items-center space-x-4">
+                                        <img src="https://i.pinimg.com/736x/b4/35/1a/b4351a89b6be3e1e7ded7ad6994217dd.jpg"
+                                            alt="Cover Buku Sejarah Indonesia: Jilid 2"
+                                            class="w-14 h-20 rounded-lg object-cover shadow-sm">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-800">Sejarah Indonesia: Jilid 2</p>
+                                            <div class="flex items-center mt-1 space-x-2">
+                                                <span class="text-xs px-2 py-0.5 bg-green-100 text-green-800 rounded-full">Tepat waktu</span>
+                                                <span class="text-xs text-gray-500">Tenggat: 25 Agu 2025</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button
+                                        class="extend-btn text-xs font-medium text-green-600 hover:text-green-700 px-3 py-1.5 rounded-lg border border-green-500 hover:border-green-600 transition-colors">
+                                        Perpanjang
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Library Rules Section -->
+                        <div class="bg-white p-6 rounded-3xl shadow-sm">
+                            <div class="flex items-center space-x-2 mb-4">
+                                <div class="bg-green-100 p-2 rounded-full">
+                                    <svg class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9 12l2 2 4-4m5-2a9 9 0 11-18 0 9 9 0 0118 0" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-800">Peraturan Perpustakaan</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <div class="bg-red-100 p-1 rounded-full">
+                                            <svg class="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                        </div>
+                                        <h4 class="text-sm font-medium text-gray-800">Dilarang</h4>
+                                    </div>
+                                    <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1.5">
+                                        <li>Makan atau minum di area buku</li>
+                                        <li>Menggunakan ponsel untuk telepon</li>
+                                        <li>Merusak bahan perpustakaan</li>
+                                        <li>Mengambil buku tanpa proses peminjaman</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <div class="bg-green-100 p-1 rounded-full">
+                                            <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                        <h4 class="text-sm font-medium text-gray-800">Diperbolehkan</h4>
+                                    </div>
+                                    <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1.5">
+                                        <li>Meminjam hingga 3 buku selama 14 hari</li>
+                                        <li>Belajar dan membaca dengan tenang</li>
+                                        <li>Menggunakan komputer untuk penelitian</li>
+                                        <li>Meminta rekomendasi buku</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recommended Books -->
+                        <div class="bg-white p-6 rounded-3xl shadow-sm">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                    <svg class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                                    </svg>
+                                    Rekomendasi Untuk Anda
+                                </h3>
+                                <a href="#" class="text-sm text-green-600 hover:text-green-700 flex items-center">
+                                    Lihat Semua
+                                    <svg class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </a>
+                            </div>
+                            <div id="recommended-book-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Sidebar -->
+                    <div class="lg:col-span-4 space-y-6">
+                        <!-- Notifications -->
+                        <div class="bg-white p-6 rounded-3xl shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                    <svg class="h-5 w-5 text-red-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0" />
+                                    </svg>
+                                    Notifikasi
+                                </h3>
+                                <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">3 Baru</span>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <div class="bg-red-50 p-3 rounded-xl border border-red-200">
+                                    <div class="flex items-start space-x-2">
+                                        <div class="bg-red-100 p-1 rounded-full mt-0.5">
+                                            <svg class="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-medium text-red-700">Penting</p>
+                                            <p class="text-sm text-red-900 mt-0.5">
+                                                Buku "Pengantar Kecerdasan Buatan" jatuh tempo dalam 2 hari. Harap diperpanjang atau dikembalikan.
+                                            </p>
+                                            <p class="text-xs text-red-800 mt-1">Hari ini, 10:45</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-green-50 p-3 rounded-xl border border-green-200">
+                                    <div class="flex items-start space-x-2">
+                                        <div class="bg-green-100 p-1 rounded-full mt-0.5">
+                                            <svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-medium text-green-700">Disetujui</p>
+                                            <p class="text-sm text-green-900 mt-0.5">
+                                                Permintaan perpanjangan untuk "Sejarah Indonesia: Jilid 2" telah disetujui.
+                                            </p>
+                                            <p class="text-xs text-green-800 mt-1">Kemarin, 15:22</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+                                    <div class="flex items-start space-x-2">
+                                        <div class="bg-blue-100 p-1 rounded-full mt-0.5">
+                                            <svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-medium text-blue-700">Informasi</p>
+                                            <p class="text-sm text-blue-900 mt-0.5">
+                                                Acara diskusi buku pada 28 Agustus 2025. Daftar sekarang!
+                                            </p>
+                                            <p class="text-xs text-blue-800 mt-1">2 hari lalu</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button class="w-full text-center text-sm text-green-600 hover:text-green-700 pt-2">
+                                    Lihat Semua Notifikasi
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="bg-white p-6 rounded-3xl shadow-sm">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                                <svg class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Aksi Cepat
+                            </h3>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <button class="bg-green-50 hover:bg-green-100 p-3 rounded-xl border border-green-200 flex flex-col items-center justify-center transition-colors">
+                                    <div class="bg-green-100 p-2 rounded-full mb-2">
+                                        <svg class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                                        </svg>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-800">Cara Peminjaman</span>
+                                </button>
+                                
+                                <button id="open-ajukan-modal" class="bg-green-50 hover:bg-green-100 p-3 rounded-xl border border-green-200 flex flex-col items-center justify-center transition-colors">
+                                    <div class="bg-green-100 p-2 rounded-full mb-2">
+                                        <svg class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                        </svg>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-800">Ajukan Buku</span>
+                                </button>
+                                
+                               
+                            </div>
+                        </div>
+                        
+
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Catalog Section -->
+            <section id="section-katalog" class="space-y-8 hidden">
+                <!-- Search and Filters -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">Katalog Perpustakaan</h2>
+                        
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-grow">
+                                <input type="text" placeholder="Cari berdasarkan judul, penulis, atau ISBN" 
+                                    class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                <svg class="h-5 w-5 text-gray-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                            <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-2xl text-sm font-medium whitespace-nowrap">
+                                Cari
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <button class="category-chip bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">Semua</button>
+                        <button class="category-chip bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium hover:bg-gray-200">Fiksi</button>
+                        <button class="category-chip bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium hover:bg-gray-200">Sains</button>
+                        <button class="category-chip bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium hover:bg-gray-200">Sejarah</button>
+                        <button class="category-chip bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium hover:bg-gray-200">Seni</button>
+                        <button class="category-chip bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium hover:bg-gray-200">Teknologi</button>
+                        <button class="category-chip bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm font-medium hover:bg-gray-200">Biografi</button>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-gray-600">Menampilkan <span class="font-medium">12</span> dari <span class="font-medium">356</span> buku</p>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600">Urutkan:</span>
+                            <select class="text-sm border-gray-300 rounded-2xl focus:ring-green-500 focus:border-green-500">
+                                <option>Terbaru</option>
+                                <option>Populer</option>
+                                <option>Judul A-Z</option>
+                                <option>Penulis A-Z</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- New Arrivals -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                            <svg class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                            </svg>
+                            Buku Baru
+                        </h3>
+                        <a href="#" class="text-sm text-green-600 hover:text-green-700 flex items-center">
+                            Lihat Semua
+                            <svg class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                    </div>
+                    <div id="new-book-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                </div>
+
+                <!-- Popular Books -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                            <svg class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.539-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                            </svg>
+                            Paling Populer
+                        </h3>
+                        <a href="#" class="text-sm text-green-600 hover:text-green-700 flex items-center">
+                            Lihat Semua
+                            <svg class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                    </div>
+                    <div id="popular-book-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                </div>
+                
+                <!-- Book Categories -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-6 flex items-center">
+                        <svg class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        </svg>
+                        Jelajahi Berdasarkan Kategori
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <a href="#" class="bg-gray-50 hover:bg-gray-100 p-4 rounded-xl border border-gray-200 flex flex-col items-center justify-center transition-colors">
+                            <div class="bg-green-100 p-3 rounded-full mb-2">
+                                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-center">Sains</span>
+                            <span class="text-xs text-gray-500">142 buku</span>
+                        </a>
+                        
+                        <a href="#" class="bg-gray-50 hover:bg-gray-100 p-4 rounded-xl border border-gray-200 flex flex-col items-center justify-center transition-colors">
+                            <div class="bg-green-100 p-3 rounded-full mb-2">
+                                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-center">Fiksi</span>
+                            <span class="text-xs text-gray-500">98 buku</span>
+                        </a>
+                        
+                        <a href="#" class="bg-gray-50 hover:bg-gray-100 p-4 rounded-xl border border-gray-200 flex flex-col items-center justify-center transition-colors">
+                            <div class="bg-green-100 p-3 rounded-full mb-2">
+                                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.483 9.22 5 7.5 5A4.5 4.5 0 003 9.5a4.5 4.5 0 004.5 4.5c1.72 0 3.332-.483 4.5-1.253m0-13C13.168 5.483 14.78 5 16.5 5A4.5 4.5 0 0121 9.5a4.5 4.5 0 01-4.5 4.5c-1.72 0-3.332-.483-4.5-1.253" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-center">Sejarah</span>
+                            <span class="text-xs text-gray-500">76 buku</span>
+                        </a>
+                        
+                        <a href="#" class="bg-gray-50 hover:bg-gray-100 p-4 rounded-xl border border-gray-200 flex flex-col items-center justify-center transition-colors">
+                            <div class="bg-green-100 p-3 rounded-full mb-2">
+                                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-center">Teknologi</span>
+                            <span class="text-xs text-gray-500">64 buku</span>
+                        </a>
+                        
+                        <a href="#" class="bg-gray-50 hover:bg-gray-100 p-4 rounded-xl border border-gray-200 flex flex-col items-center justify-center transition-colors">
+                            <div class="bg-green-100 p-3 rounded-full mb-2">
+                                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-center">Seni</span>
+                            <span class="text-xs text-gray-500">53 buku</span>
+                        </a>
+                        
+                        <a href="#" class="bg-gray-50 hover:bg-gray-100 p-4 rounded-xl border border-gray-200 flex flex-col items-center justify-center transition-colors">
+                            <div class="bg-green-100 p-3 rounded-full mb-2">
+                                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                            </div>
+                            <span class="text-sm font-medium text-center">Biografi</span>
+                            <span class="text-xs text-gray-500">47 buku</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- History Section -->
+            <section id="section-history" class="space-y-8 hidden">
+                <div class="bg-white p-6 rounded-3xl shadow-sm">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Riwayat Peminjaman</h2>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Buku</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Pinjam</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Kembali</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded" src="https://i.pinimg.com/736x/b4/35/1a/b4351a89b6be3e1e7ded7ad6994217dd.jpg" alt="">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Pengantar Kecerdasan Buatan</div>
+                                                <div class="text-sm text-gray-500">John Smith</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">10 Agu 2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">20 Agu 2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Dipinjam</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <a href="#" class="text-green-600 hover:text-green-900 mr-3">Lihat</a>
+                                        <a href="#" class="text-green-600 hover:text-green-900">Perpanjang</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded" src="https://i.pinimg.com/736x/b4/35/1a/b4351a89b6be3e1e7ded7ad6994217dd.jpg" alt="">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Sejarah Indonesia: Jilid 2</div>
+                                                <div class="text-sm text-gray-500">Linda Moore</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">05 Agu 2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">25 Agu 2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Dipinjam</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <a href="#" class="text-green-600 hover:text-green-900 mr-3">Lihat</a>
+                                        <a href="#" class="text-green-600 hover:text-green-900">Perpanjang</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded" src="https://i.pinimg.com/1200x/4a/d8/23/4ad82360af711bee9f464485593154ec.jpg" alt="">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">The One-Eyed Bird</div>
+                                                <div class="text-sm text-gray-500">Marcus Lee</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">15 Jul 2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">30 Jul 2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Dikembalikan</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <a href="#" class="text-green-600 hover:text-green-900">Lihat</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <img class="h-10 w-10 rounded" src="https://i.pinimg.com/736x/bb/12/8f/bb128f655ac1268346e22653308e7faf.jpg" alt="">
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Once I Met A Girl</div>
+                                                <div class="text-sm text-gray-500">Sara Bennett</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">01 Jul 2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">15 Jul 2025</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Dikembalikan</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <a href="#" class="text-green-600 hover:text-green-900">Lihat</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4 flex items-center justify-between">
+                        <div class="text-sm text-gray-500">
+                            Menampilkan <span class="font-medium">1</span> sampai <span class="font-medium">4</span> dari <span class="font-medium">12</span> entri
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Sebelumnya</button>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-700">1</button>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">2</button>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">3</button>
+                            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">Selanjutnya</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Modals -->
+        <div id="ajukan-modal"
+            class="modal fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-50 opacity-0 invisible">
+            <div
+                class="modal-content bg-white p-6 rounded-3xl shadow-xl max-w-lg w-full m-4 transform scale-95 transition-transform duration-300">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Ajukan Saran atau Permintaan Buku</h3>
+                    <button id="close-ajukan-modal" class="text-gray-400 hover:text-gray-600">&times;</button>
+                </div>
+                <form class="space-y-4" id="suggest-form">
+                    <div class="space-y-1">
+                        <label for="book-title" class="block text-sm font-medium text-gray-700">Judul Buku</label>
+                        <input type="text" id="book-title" placeholder="Cth: Atomic Habits"
+                            class="mt-1 block w-full rounded-2xl border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm p-2">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="author" class="block text-sm font-medium text-gray-700">Penulis</label>
+                        <input type="text" id="author" placeholder="Cth: James Clear"
+                            class="mt-1 block w-full rounded-2xl border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm p-2">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="reason" class="block text-sm font-medium text-gray-700">Alasan Permintaan</label>
+                        <textarea id="reason" rows="3" placeholder="Mengapa buku ini perlu ada di perpustakaan?"
+                            class="mt-1 block w-full rounded-2xl border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm p-2"></textarea>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-green-600 text-white py-2 rounded-2xl font-semibold hover:bg-green-700 transition-colors duration-300">
+                        Kirim Permintaan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="book-detail-modal"
+            class="modal fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-50 opacity-0 invisible">
+            <div
+                class="modal-content bg-white p-6 rounded-3xl shadow-xl max-w-2xl w-full m-4 transform scale-95 transition-transform duration-300">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Detail Buku</h3>
+                    <button id="close-book-detail-modal" class="text-gray-400 hover:text-gray-600">&times;</button>
+                </div>
+                <div id="book-detail-content" class="md:flex md:space-x-6">
+                </div>
+            </div>
+        </div>
+
+        <div id="borrow-confirm-modal"
+            class="modal fixed inset-0 z-[110] flex items-center justify-center bg-black bg-opacity-50 opacity-0 invisible">
+            <div
+                class="modal-content bg-white p-6 rounded-3xl shadow-xl max-w-sm w-full m-4 transform scale-95 transition-transform duration-300">
+                <div class="space-y-4 text-center">
+                    <h3 class="text-lg font-semibold text-gray-800">Konfirmasi Peminjaman</h3>
+                    <p class="text-sm text-gray-600">Anda yakin ingin meminjam buku "<span id="confirm-book-title"
+                            class="font-medium"></span>"?</p>
+                    <div class="flex justify-center space-x-4">
+                        <button id="cancel-borrow"
+                            class="bg-gray-200 text-gray-800 py-2 px-4 rounded-2xl hover:bg-gray-300 transition-colors">Tidak</button>
+                        <button id="confirm-borrow"
+                            class="bg-green-600 text-white py-2 px-4 rounded-2xl hover:bg-green-700 transition-colors">Ya,
+                            Pinjam</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // ===== Dummy data katalog with more details =====
+            const books = [
+                { 
+                    id: 1, 
+                    coverUrl: 'https://i.pinimg.com/736x/b4/35/1a/b4351a89b6be3e1e7ded7ad6994217dd.jpg', 
+                    title: 'A Man is the Warrior', 
+                    author: 'John Smith', 
+                    category: 'Fiksi', 
+                    price: 'Rp 800.000', 
+                    rating: 4.3, 
+                    pages: 320, 
+                    synopsis: 'Kisah menarik tentang perjalanan seorang pejuang untuk menemukan takdirnya. Buku ini mengeksplorasi tema keberanian, kehormatan, dan semangat manusia melalui mata seorang tentara muda di dunia abad pertengahan yang fantastis.',
+                    isbn: '978-3-16-148410-0',
+                    publisher: 'Fantasy Press',
+                    year: 2023,
+                    available: 3,
+                    tags: ['Petualangan', 'Fantasi', 'Epik']
+                },
+                { 
+                    id: 2, 
+                    coverUrl: 'https://i.pinimg.com/736x/d6/e6/3d/d6e63d534165b680ced9f5db1e70d68b.jpg', 
+                    title: "An Artist's Eye", 
+                    author: 'Linda Moore', 
+                    category: 'Seni', 
+                    price: 'Rp 650.000', 
+                    rating: 4.1, 
+                    pages: 256, 
+                    synopsis: 'Mengeksplorasi dunia melalui perspektif unik seorang seniman berbakat. Panduan komprehensif ini mencakup teknik, bahan, dan filosofi di balik penciptaan seni yang bermakna di era modern.',
+                    isbn: '978-1-23-456789-0',
+                    publisher: 'Artistic Publications',
+                    year: 2022,
+                    available: 5,
+                    tags: ['Lukisan', 'Menggambar', 'Teknik']
+                },
+                { 
+                    id: 3, 
+                    coverUrl: 'https://i.pinimg.com/1200x/4a/d8/23/4ad82360af711bee9f464485593154ec.jpg', 
+                    title: 'The One-Eyed Bird', 
+                    author: 'Marcus Lee', 
+                    category: 'Petualangan', 
+                    price: 'Rp 950.000', 
+                    rating: 4.7, 
+                    pages: 412, 
+                    synopsis: 'Petualangan besar melintasi benua untuk mengungkap mitos burung legendaris. Ikuti arkeolog Dr. Eleanor Carter saat dia memecahkan petunjuk kuno yang mengarah pada penemuan yang dapat menulis ulang sejarah.',
+                    isbn: '978-0-12-345678-9',
+                    publisher: 'Adventure House',
+                    year: 2024,
+                    available: 2,
+                    tags: ['Arkeologi', 'Misteri', 'Perjalanan']
+                },
+                { 
+                    id: 4, 
+                    coverUrl: 'https://i.pinimg.com/736x/bb/12/8f/bb128f655ac1268346e22653308e7faf.jpg', 
+                    title: 'Once I Met A Girl', 
+                    author: 'Sara Bennett', 
+                    category: 'Romansa', 
+                    price: 'Rp 750.000', 
+                    rating: 4.4, 
+                    pages: 288, 
+                    synopsis: 'Kisah mengharukan tentang cinta, kehilangan, dan menemukan kesempatan kedua. Berlatar di pedesaan Prancis yang indah, novel ini mengeksplorasi kompleksitas hubungan dan kekuatan penyembuhan waktu.',
+                    isbn: '978-9-87-654321-0',
+                    publisher: 'Romance Books',
+                    year: 2021,
+                    available: 4,
+                    tags: ['Kontemporer', 'Drama', 'Cinta']
+                },
+                { 
+                    id: 5, 
+                    coverUrl: 'https://i.pinimg.com/736x/b4/35/1a/b4351a89b6be3e1e7ded7ad6994217dd.jpg', 
+                    title: 'Code of the Forest', 
+                    author: 'Jane Doe', 
+                    category: 'Alam', 
+                    price: 'Rp 700.000', 
+                    rating: 4.5, 
+                    pages: 192, 
+                    synopsis: 'Panduan mendalam tentang flora dan fauna hutan tropis. Ditulis oleh ahli biologi terkenal Jane Doe, buku ini mengungkap ekosistem rumit dan keajaiban tersembunyi dari hutan hujan dunia.',
+                    isbn: '978-5-55-123456-7',
+                    publisher: 'Nature Press',
+                    year: 2020,
+                    available: 1,
+                    tags: ['Biologi', 'Ekologi', 'Konservasi']
+                },
+                { 
+                    id: 6, 
+                    coverUrl: 'https://i.pinimg.com/736x/d6/e6/3d/d6e63d534165b680ced9f5db1e70d68b.jpg', 
+                    title: "The Inventor's Notebook", 
+                    author: 'Peter Chen', 
+                    category: 'Sains', 
+                    price: 'Rp 850.000', 
+                    rating: 4.8, 
+                    pages: 350, 
+                    synopsis: 'Kronik ide terbesar dan kegagalan seorang penemu brilian. Biografi yang menarik ini mengungkap proses berpikir di balik beberapa terobosan teknologi terpenting zaman kita.',
+                    isbn: '978-3-33-444555-6',
+                    publisher: 'Science Publications',
+                    year: 2023,
+                    available: 3,
+                    tags: ['Biografi', 'Teknologi', 'Inovasi']
+                },
+                { 
+                    id: 7, 
+                    coverUrl: 'https://i.pinimg.com/1200x/4a/d8/23/4ad82360af711bee9f464485593154ec.jpg', 
+                    title: 'City of Whispers', 
+                    author: 'Laura Green', 
+                    category: 'Misteri', 
+                    price: 'Rp 780.000', 
+                    rating: 4.6, 
+                    pages: 304, 
+                    synopsis: 'Seorang detektif berlomba dengan waktu untuk memecahkan serangkaian penghilangan misterius. Berlatar di New York tahun 1920-an, thriller noir yang mendebarkan ini akan membuat Anda terus menebak sampai halaman terakhir.',
+                    isbn: '978-7-77-888999-0',
+                    publisher: 'Mystery House',
+                    year: 2022,
+                    available: 2,
+                    tags: ['Kriminal', 'Thriller', 'Sejarah']
+                },
+                { 
+                    id: 8, 
+                    coverUrl: 'https://i.pinimg.com/736x/bb/12/8f/bb128f655ac1268346e22653308e7faf.jpg', 
+                    title: 'The Silent Sea', 
+                    author: 'David Wright', 
+                    category: 'Thriller', 
+                    price: 'Rp 720.000', 
+                    rating: 4.2, 
+                    pages: 270, 
+                    synopsis: 'Sebuah thriller psikologis yang berlatar di sebuah kapal yang hilang di tengah lautan luas yang sunyi. Ketika komunikasi gagal dan peristiwa aneh mulai terjadi, kru harus menghadapi ketakutan terdalam mereka.',
+                    isbn: '978-2-22-333444-5',
+                    publisher: 'Thriller Press',
+                    year: 2021,
+                    available: 0,
+                    tags: ['Suspense', 'Horor', 'Psikologis']
+                }
+            ];
+
+            const newBooks = books.slice(0, 4);
+            const popularBooks = books.slice(4, 8);
+            const recommendedBooks = books.slice(0, 4);
+
+            function renderBookCatalog(list, containerId) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                container.innerHTML = list.map(book => `
+                    <div class="book-card bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden border border-gray-100">
+                        <div class="relative">
+                            <img src="${book.coverUrl}" alt="Cover of ${book.title}" 
+                                class="book-cover w-full h-auto object-cover">
+                            ${book.available === 0 ? 
+                                `<span class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">Habis</span>` : 
+                                `<span class="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">Tersedia</span>`}
+                        </div>
+                        <div class="p-3">
+                            <h3 class="text-sm font-semibold text-gray-900 truncate">${book.title}</h3>
+                            <p class="text-xs text-gray-600 truncate">oleh ${book.author}</p>
+                            <div class="mt-2 flex items-center justify-between">
+                                <span class="text-xs px-2 py-1 bg-gray-100 text-gray-800 rounded-full">${book.category}</span>
+                                <div class="flex items-center">
+                                    <svg class="h-3 w-3 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <span class="text-xs text-gray-600 ml-1">${book.rating}</span>
+                                </div>
+                            </div>
+                            <button onclick="openBookDetailModal(${book.id})" 
+                                class="mt-3 w-full bg-green-50 hover:bg-green-100 text-green-600 text-xs font-medium py-1.5 px-3 rounded-lg transition-colors">
+                                Lihat Detail
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // ===== Modal logic (new) =====
+            const bookDetailModal = document.getElementById('book-detail-modal');
+            const closeBookDetailModalBtn = document.getElementById('close-book-detail-modal');
+            const bookDetailContent = document.getElementById('book-detail-content');
+
+            const borrowConfirmModal = document.getElementById('borrow-confirm-modal');
+            const confirmBookTitle = document.getElementById('confirm-book-title');
+            const confirmBorrowBtn = document.getElementById('confirm-borrow');
+            const cancelBorrowBtn = document.getElementById('cancel-borrow');
+
+            window.openBookDetailModal = function (bookId) {
+                const book = books.find(b => b.id === bookId);
+                if (!book) return;
+                renderBookDetails(book);
+                bookDetailModal.classList.add('open');
+            };
+
+            function renderBookDetails(book) {
+                bookDetailContent.innerHTML = `
+                    <div class="md:w-1/3 flex-shrink-0">
+                        <img src="${book.coverUrl}" alt="Cover of ${book.title}" 
+                            class="w-full book-cover rounded-xl shadow-md border border-gray-200">
+                        <div class="mt-4 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-gray-500">Ketersediaan</span>
+                                <p class="text-sm font-medium ${book.available > 0 ? 'text-green-600' : 'text-red-600'}">
+                                    ${book.available > 0 ? `${book.available} eksemplar tersedia` : 'Saat ini tidak tersedia'}
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-gray-500">ISBN</span>
+                                <p class="text-sm font-medium text-gray-800">${book.isbn}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 mt-6 md:mt-0 md:pl-6 space-y-4">
+                        <div>
+                            <h4 class="text-2xl font-bold text-gray-800">${book.title}</h4>
+                            <p class="text-lg text-gray-600">oleh ${book.author}</p>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs">${book.category}</span>
+                            ${book.tags.map(tag => `
+                                <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-xs">${tag}</span>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 pt-2">
+                            <div>
+                                <span class="text-xs text-gray-500">Penerbit</span>
+                                <p class="text-sm font-medium">${book.publisher}</p>
+                            </div>
+                            <div>
+                                <span class="text-xs text-gray-500">Tahun Terbit</span>
+                                <p class="text-sm font-medium">${book.year}</p>
+                            </div>
+                            <div>
+                                <span class="text-xs text-gray-500">Halaman</span>
+                                <p class="text-sm font-medium">${book.pages}</p>
+                            </div>
+                            <div>
+                                <span class="text-xs text-gray-500">Rating</span>
+                                <div class="flex items-center">
+                                    ${Array(Math.floor(book.rating)).fill().map(() => `
+                                        <svg class="h-4 w-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                    `).join('')}
+                                    ${book.rating % 1 !== 0 ? `
+                                        <svg class="h-4 w-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM11 14a1 1 0 11-2 0 1 1 0 012 0zm0-7a1 1 0 10-2 0v3a1 1 0 102 0V7z" clip-rule="evenodd" />
+                                        </svg>
+                                    ` : ''}
+                                    ${Array(5 - Math.ceil(book.rating)).fill().map(() => `
+                                        <svg class="h-4 w-4 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                    `).join('')}
+                                    <span class="text-xs text-gray-600 ml-1">${book.rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-2">
+                            <h5 class="text-sm font-medium text-gray-800 mb-1">Sinopsis</h5>
+                            <p class="text-sm text-gray-700 leading-relaxed">${book.synopsis}</p>
+                        </div>
+                        
+                        <div class="pt-4">
+                            ${book.available > 0 ? `
+                                <button id="borrow-book-btn" data-book-title="${book.title}"
+                                    class="w-full bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-xl font-medium transition-colors duration-300">
+                                    Pinjam Buku Ini
+                                </button>
+                            ` : `
+                                <button class="w-full bg-gray-300 text-gray-600 py-2.5 rounded-xl font-medium cursor-not-allowed">
+                                    Saat Ini Tidak Tersedia
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+
+                if (book.available > 0) {
+                    document.getElementById('borrow-book-btn').addEventListener('click', (e) => {
+                        const title = e.target.getAttribute('data-book-title');
+                        confirmBookTitle.textContent = title;
+                        bookDetailModal.classList.remove('open');
+                        borrowConfirmModal.classList.add('open');
+                    });
+                }
+            }
+
+            closeBookDetailModalBtn.addEventListener('click', () => {
+                bookDetailModal.classList.remove('open');
+            });
+
+            bookDetailModal.addEventListener('click', (e) => {
+                if (e.target === bookDetailModal) {
+                    bookDetailModal.classList.remove('open');
+                }
+            });
+
+            cancelBorrowBtn.addEventListener('click', () => {
+                borrowConfirmModal.classList.remove('open');
+                bookDetailModal.classList.add('open');
+            });
+
+            confirmBorrowBtn.addEventListener('click', () => {
+                alert(`Buku "${confirmBookTitle.textContent}" berhasil dipinjam.`);
+                borrowConfirmModal.classList.remove('open');
+            });
+
+            // ===== Navbar logic (tabs SPA) =====
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const activeIndicator = document.getElementById('active-indicator');
+
+            const sections = {
+                'section-dashboard': document.getElementById('section-dashboard'),
+                'section-katalog': document.getElementById('section-katalog'),
+                'section-history': document.getElementById('section-history')
+            };
+
+            function showSection(targetId) {
+                Object.values(sections).forEach(sec => sec.classList.add('hidden'));
+                const el = sections[targetId];
+                if (el) el.classList.remove('hidden');
+            }
+
+            function setActive(link) {
+                navLinks.forEach(a => {
+                    a.classList.remove('text-white', 'font-semibold', 'bg-green-600');
+                    a.classList.add('text-gray-600', 'hover:text-gray-900');
+                });
+                link.classList.add('text-white', 'font-semibold', 'bg-green-600');
+                link.classList.remove('text-gray-600', 'hover:text-gray-900');
+            }
+
+            function moveIndicator(targetElement) {
+                if (!targetElement || window.innerWidth < 1024) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+                activeIndicator.style.left = (targetRect.left - menuRect.left) + 'px';
+                activeIndicator.style.width = targetRect.width + 'px';
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = link.getAttribute('data-target');
+                    showSection(target);
+                    setActive(link);
+                    moveIndicator(link);
+                    if (window.innerWidth < 1024) navMenu.classList.add('hidden'); // auto-close on mobile
+                    if (target === 'section-katalog') {
+                        renderBookCatalog(newBooks, 'new-book-list');
+                        renderBookCatalog(popularBooks, 'popular-book-list');
+                    }
+                });
+            });
+
+            // Hamburger toggle
+            hamburgerBtn.addEventListener('click', () => {
+                navMenu.classList.toggle('hidden');
+            });
+
+            // Resize handling
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActive = document.querySelector('.nav-link.bg-green-600') || navLinks[0];
+                    moveIndicator(currentActive);
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+
+            // Default: show Dashboard
+            showSection('section-dashboard');
+            setActive(navLinks[0]);
+            moveIndicator(navLinks[0]);
+            renderBookCatalog(recommendedBooks, 'recommended-book-list');
+
+            // Bind dummy "Extend" buttons
+            document.querySelectorAll('.extend-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const card = e.target.closest('.bg-red-50') || e.target.closest('.bg-gray-50');
+                    if (card) {
+                        card.classList.add('bg-green-50', 'border-green-200');
+                        card.classList.remove('bg-red-50', 'border-red-200', 'bg-gray-50', 'border-gray-200');
+                        e.target.textContent = 'Permintaan Perpanjangan';
+                        e.target.classList.add('bg-green-100', 'text-green-800', 'cursor-not-allowed');
+                        e.target.classList.remove('bg-green-600', 'hover:bg-green-700', 'text-white', 'border-green-500', 'hover:border-green-600', 'text-green-600');
+                    }
+                });
+            });
+
+            // ===== Modal Ajukan logic =====
+            const ajukanModal = document.getElementById('ajukan-modal');
+            const openModalBtn = document.getElementById('open-ajukan-modal');
+            const closeModalBtn = document.getElementById('close-ajukan-modal');
+            const suggestForm = document.getElementById('suggest-form');
+
+            openModalBtn.addEventListener('click', () => {
+                ajukanModal.classList.add('open');
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                ajukanModal.classList.remove('open');
+            });
+
+            ajukanModal.addEventListener('click', (e) => {
+                if (e.target === ajukanModal) {
+                    ajukanModal.classList.remove('open');
+                }
+            });
+
+            if (suggestForm) {
+                suggestForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    alert('Terima kasih! Permintaan buku kamu sudah kami terima.');
+                    suggestForm.reset();
+                    ajukanModal.classList.remove('open');
+                });
+            }
+
+            // Search button
+            document.getElementById('search-btn').addEventListener('click', () => {
+                alert('Fitur pencarian akan segera hadir!');
+            });
+
+            // Notification button
+            document.getElementById('notif-btn').addEventListener('click', () => {
+                alert('Anda memiliki 3 notifikasi baru');
+            });
+
+            // Profile dropdown
+            const profileTrigger = document.getElementById('profile-trigger');
+            profileTrigger.addEventListener('click', () => {
+                alert('Menu profil akan muncul di sini');
+            });
+
+            if (location.hash === '#katalog') {
+                navLinks[1].click();
+            } else if (location.hash === '#history') {
+                navLinks[2].click();
+            }
+        });
+    </script>
+</body>
+
+</html>

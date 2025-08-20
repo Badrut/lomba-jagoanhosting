@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMK Student Dashboard - Pembuatan Jadwal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .active-indicator {
+      transition: left 300ms, width 300ms;
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 100px repeat(5, minmax(120px, 1fr));
+      gap: 1px;
+      background-color: #e5e7eb;
+    }
+
+    .grid-header-cell {
+      padding: 0.75rem;
+      background-color: #f9fafb;
+      font-weight: 600;
+      text-align: center;
+      color: #4b5563;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .grid-time-cell {
+      padding: 0.75rem;
+      background-color: white;
+      font-weight: 500;
+      color: #111827;
+      text-align: center;
+      font-size: 0.875rem;
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+
+    .grid-schedule-cell {
+      position: relative;
+      min-height: 80px;
+      background-color: white;
+      padding: 0.25rem;
+    }
+
+    .schedule-item {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 0.375rem;
+      padding: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .schedule-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 10px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #a1a1a1;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    .day-highlight {
+      position: relative;
+    }
+
+    .day-highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: #10b981;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50">
+  <div class="min-h-screen">
+    <!-- Navigation (same as before) -->
+    <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md">
+      <div class="flex items-center space-x-6">
+        <img src="https://placehold.co/100x100" alt="SMK Logo" class="h-10 w-10">
+        <div class="flex flex-col">
+          <label for="" class="text-lg font-semibold text-gray-800 leading-tight">SMKN 2</label>
+          <label for="" class="text-sm text-gray-600 leading-tight">KARANGANYAR</label>
+        </div>
+        <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+          </svg>
+        </button>
+
+        <div id="nav-menu"
+          class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+          <span id="active-indicator"
+            class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+          <a href="dashboard_wakakuri.html" id="dashboard-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="kelas.html" id="kelas-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M17 14v6m-3-3h6M6 10h2m-2 4h2m-2 4h2m-2 4h2M12 4v16M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z" />
+            </svg>
+            <span>Pembagian Kelas</span>
+          </a>
+          <a href="jadwal.html" id="jadwal-btn"
+            class="relative flex items-center space-x-2 text-white font-semibold transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            <span>Pembuatan Jadwal</span>
+          </a>
+          <a href="pembimbing.html" id="pembimbing-btn"
+            class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span>Pembimbing PKL</span>
+          </a>
+          <a href="#" onclick="redirectToIndex()"
+            class="relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3 3m0 0l-3 3m3-3H9" />
+            </svg>
+            <span>Logout</span>
+          </a>
+
+          <script>
+            function redirectToIndex() {
+              window.location.href = 'index.html';
+            }
+          </script>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-6">
+        <div class="relative">
+          <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+        </div>
+        <div class="flex items-center space-x-2 border-2 border-gray-300 p-1 rounded-2xl">
+          <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Richardo" alt="Richardo"
+            class="rounded-full h-10 w-10">
+          <div>
+            <div class="text-sm font-semibold text-gray-800">Richardo</div>
+            <div class="text-xs text-gray-500">Student</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="p-4 md:p-8">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Pembuatan Jadwal Kelas</h1>
+          <p class="text-gray-600 mt-1">Kelola jadwal pelajaran untuk semua kelas</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="print-schedule" class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Cetak
+          </button>
+          <button id="export-schedule" class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Ekspor
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Schedule Card -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-gray-800">Tambahkan Jadwal Baru</h2>
+          <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+        </div>
+        
+        <form id="schedule-form" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="class-select" class="block text-sm font-medium text-gray-700 mb-1">Pilih Kelas</label>
+              <select id="class-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+                <option value="" disabled selected>Pilih kelas</option>
+                <optgroup label="Kelas X">
+                  <option value="X-MA">X-MA</option>
+                  <option value="X-MB">X-MB</option>
+                  <option value="X-MC">X-MC</option>
+                  <option value="X-TA">X-TA</option>
+                  <option value="X-TB">X-TB</option>
+                  <option value="X-TC">X-TC</option>
+                </optgroup>
+                <optgroup label="Kelas XI">
+                  <option value="XI-MA">XI-MA</option>
+                  <option value="XI-MB">XI-MB</option>
+                  <option value="XI-MC">XI-MC</option>
+                </optgroup>
+                <optgroup label="Kelas XII">
+                  <option value="XII-MA">XII-MA</option>
+                  <option value="XII-MB">XII-MB</option>
+                </optgroup>
+              </select>
+            </div>
+            
+            <div>
+              <label for="day-select" class="block text-sm font-medium text-gray-700 mb-1">Pilih Hari</label>
+              <select id="day-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+                <option value="" disabled selected>Pilih hari</option>
+                <option value="Senin">Senin</option>
+                <option value="Selasa">Selasa</option>
+                <option value="Rabu">Rabu</option>
+                <option value="Kamis">Kamis</option>
+                <option value="Jumat">Jumat</option>
+              </select>
+            </div>
+            
+            <div>
+              <label for="time-input" class="block text-sm font-medium text-gray-700 mb-1">Waktu</label>
+              <input type="text" id="time-input" placeholder="07:30 - 09:00" 
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+            </div>
+            
+            <div>
+              <label for="subject-input" class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran</label>
+              <input type="text" id="subject-input" placeholder="Matematika" 
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+            </div>
+          </div>
+          
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+              Tambahkan Jadwal
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Schedule View Section -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+          <h2 class="text-lg font-semibold text-gray-800">Jadwal Kelas</h2>
+          
+          <div class="flex items-center gap-3">
+            <div class="flex items-center">
+              <label for="view-class" class="text-sm font-medium text-gray-700 mr-2">Kelas:</label>
+              <select id="view-class" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+                <option value="" disabled selected>Pilih kelas</option>
+                <optgroup label="Kelas X">
+                  <option value="X-MA">X-MA</option>
+                  <option value="X-MB">X-MB</option>
+                  <option value="X-MC">X-MC</option>
+                  <option value="X-TA">X-TA</option>
+                  <option value="X-TB">X-TB</option>
+                  <option value="X-TC">X-TC</option>
+                </optgroup>
+                <optgroup label="Kelas XI">
+                  <option value="XI-MA">XI-MA</option>
+                  <option value="XI-MB">XI-MB</option>
+                  <option value="XI-MC">XI-MC</option>
+                </optgroup>
+                <optgroup label="Kelas XII">
+                  <option value="XII-MA">XII-MA</option>
+                  <option value="XII-MB">XII-MB</option>
+                </optgroup>
+              </select>
+            </div>
+            
+            <div class="flex items-center">
+              <label for="view-week" class="text-sm font-medium text-gray-700 mr-2">Minggu:</label>
+              <select id="view-week" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+                <option value="current">Minggu Ini</option>
+                <option value="next">Minggu Depan</option>
+                <option value="all">Semua</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+          <div class="schedule-grid border border-gray-200 rounded-lg overflow-hidden">
+            <div class="grid-header-cell">Waktu</div>
+            <div class="grid-header-cell day-highlight" data-day="Senin">Senin</div>
+            <div class="grid-header-cell" data-day="Selasa">Selasa</div>
+            <div class="grid-header-cell" data-day="Rabu">Rabu</div>
+            <div class="grid-header-cell" data-day="Kamis">Kamis</div>
+            <div class="grid-header-cell" data-day="Jumat">Jumat</div>
+
+            <div id="schedule-grid-body" class="contents">
+              <!-- Schedule will be rendered here -->
+              <div class="col-span-6 p-8 text-center text-gray-500 text-lg">
+                Pilih kelas untuk melihat jadwal
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Schedule Modal -->
+  <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-semibold text-gray-900">Edit Jadwal</h3>
+        <button id="close-edit-modal" class="text-gray-400 hover:text-gray-600">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      
+      <form id="edit-schedule-form" class="space-y-4">
+        <input type="hidden" id="edit-schedule-id">
+        
+        <div>
+          <label for="edit-day-select" class="block text-sm font-medium text-gray-700 mb-1">Hari</label>
+          <select id="edit-day-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+          </select>
+        </div>
+        
+        <div>
+          <label for="edit-time-input" class="block text-sm font-medium text-gray-700 mb-1">Waktu</label>
+          <input type="text" id="edit-time-input" placeholder="07:30 - 09:00" 
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+        </div>
+        
+        <div>
+          <label for="edit-subject-input" class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran</label>
+          <input type="text" id="edit-subject-input" placeholder="Matematika" 
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all">
+        </div>
+        
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" id="cancel-edit" class="px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors">
+            Batal
+          </button>
+          <button type="submit" class="px-6 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors shadow-sm">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Navigation Script (same as before)
+      const navLinks = document.querySelectorAll('#nav-menu a');
+      const activeIndicator = document.getElementById('active-indicator');
+      const navMenu = document.getElementById('nav-menu');
+      const hamburgerBtn = document.getElementById('hamburger-btn');
+      const currentPath = window.location.pathname.split('/').pop() || 'dashboard.html';
+
+      function moveIndicator(targetElement) {
+        if (!targetElement || window.innerWidth < 1024) return;
+        const menuRect = navMenu.getBoundingClientRect();
+        const targetRect = targetElement.getBoundingClientRect();
+        const newLeft = targetRect.left - menuRect.left;
+        const newWidth = targetRect.width;
+        activeIndicator.style.left = newLeft + 'px';
+        activeIndicator.style.width = newWidth + 'px';
+      }
+
+      function setActive(targetElement) {
+        navLinks.forEach(link => {
+          link.classList.remove('text-white', 'font-semibold');
+          link.classList.add('text-gray-500', 'hover:text-gray-900');
+        });
+
+        if (targetElement) {
+          targetElement.classList.add('text-white', 'font-semibold');
+          targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+        }
+      }
+
+      const initialActiveButton = document.querySelector(`#nav-menu a[href="${currentPath}"]`);
+      if (initialActiveButton) {
+        if (window.innerWidth >= 1024) {
+          moveIndicator(initialActiveButton);
+        }
+        setActive(initialActiveButton);
+      }
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', function (event) {
+          if (window.innerWidth >= 1024) {
+            moveIndicator(this);
+            setActive(this);
+          }
+          navMenu.classList.add('hidden');
+        });
+      });
+
+      hamburgerBtn.addEventListener('click', function () {
+        navMenu.classList.toggle('hidden');
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1024) {
+          navMenu.classList.remove('hidden');
+          const currentActiveButton = document.querySelector('#nav-menu a.text-white');
+          if (currentActiveButton) {
+            moveIndicator(currentActiveButton);
+          } else {
+            const dashboardBtn = document.getElementById('dashboard-btn');
+            if (dashboardBtn) {
+              moveIndicator(dashboardBtn);
+              setActive(dashboardBtn);
+            }
+          }
+        } else {
+          navMenu.classList.add('hidden');
+        }
+      });
+
+      // Schedule Management Script
+      const scheduleForm = document.getElementById('schedule-form');
+      const classSelect = document.getElementById('class-select');
+      const daySelect = document.getElementById('day-select');
+      const timeInput = document.getElementById('time-input');
+      const subjectInput = document.getElementById('subject-input');
+      const viewClassSelect = document.getElementById('view-class');
+      const viewWeekSelect = document.getElementById('view-week');
+      const scheduleGridBody = document.getElementById('schedule-grid-body');
+      const editModal = document.getElementById('edit-modal');
+      const editForm = document.getElementById('edit-schedule-form');
+      const editScheduleId = document.getElementById('edit-schedule-id');
+      const editDaySelect = document.getElementById('edit-day-select');
+      const editTimeInput = document.getElementById('edit-time-input');
+      const editSubjectInput = document.getElementById('edit-subject-input');
+      const closeEditModal = document.getElementById('close-edit-modal');
+      const cancelEdit = document.getElementById('cancel-edit');
+      const printButton = document.getElementById('print-schedule');
+      const exportButton = document.getElementById('export-schedule');
+
+      // Sample data structure
+      let schedules = JSON.parse(localStorage.getItem('schedules')) || {
+        "X-MA": {
+          "Senin": [
+            { id: "1", time: "07:30 - 09:00", subject: "Matematika" },
+            { id: "2", time: "09:30 - 11:00", subject: "Fisika" }
+          ],
+          "Selasa": [
+            { id: "3", time: "07:30 - 09:00", subject: "Bahasa Inggris" }
+          ],
+          "Rabu": [
+            { id: "4", time: "10:00 - 11:30", subject: "Kimia" }
+          ]
+        },
+        "X-RB": {
+          "Kamis": [
+            { id: "5", time: "08:00 - 09:30", subject: "Desain Grafis" }
+          ]
+        }
+      };
+
+      // Save to localStorage
+      function saveSchedules() {
+        localStorage.setItem('schedules', JSON.stringify(schedules));
+      }
+
+      // Render schedules for selected class
+      function renderSchedules(className) {
+        scheduleGridBody.innerHTML = '';
+        
+        if (!className) {
+          scheduleGridBody.innerHTML = `
+            <div class="col-span-6 p-8 text-center text-gray-500 text-lg">
+              Pilih kelas untuk melihat jadwal
+            </div>
+          `;
+          return;
+        }
+
+        const classSchedules = schedules[className] || {};
+        const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+
+        // Collect all unique times from all days, then sort
+        const allTimes = new Set();
+        days.forEach(day => {
+          (classSchedules[day] || []).forEach(item => {
+            allTimes.add(item.time);
+          });
+        });
+        
+        const sortedTimes = Array.from(allTimes).sort((a, b) => {
+          // Simple time comparison for sorting
+          const timeA = a.split(' - ')[0];
+          const timeB = b.split(' - ')[0];
+          return timeA.localeCompare(timeB);
+        });
+
+        if (sortedTimes.length === 0) {
+          scheduleGridBody.innerHTML = `
+            <div class="col-span-6 p-8 text-center text-gray-500 text-lg">
+              Tidak ada jadwal untuk kelas ini. Silakan tambahkan jadwal baru.
+            </div>
+          `;
+          return;
+        }
+
+        sortedTimes.forEach(time => {
+          const timeRow = document.createElement('div');
+          timeRow.classList.add('contents', 'fade-in');
+
+          const timeCell = document.createElement('div');
+          timeCell.classList.add('grid-time-cell', 'font-medium', 'text-gray-900');
+          timeCell.textContent = time;
+          timeRow.appendChild(timeCell);
+
+          days.forEach(day => {
+            const scheduleCell = document.createElement('div');
+            scheduleCell.classList.add('grid-schedule-cell', 'group');
+
+            const scheduleForDay = (classSchedules[day] || []).find(item => item.time === time);
+
+            if (scheduleForDay) {
+              const scheduleItem = document.createElement('div');
+              scheduleItem.classList.add('schedule-item', 'bg-green-50', 'border', 'border-green-100', 'text-green-800');
+              scheduleItem.dataset.id = scheduleForDay.id;
+              
+              const subjectSpan = document.createElement('span');
+              subjectSpan.classList.add('font-medium', 'text-sm', 'mb-1');
+              subjectSpan.textContent = scheduleForDay.subject;
+              
+              const timeSpan = document.createElement('span');
+              timeSpan.classList.add('text-xs', 'text-green-600');
+              timeSpan.textContent = scheduleForDay.time;
+              
+              const actionsDiv = document.createElement('div');
+              actionsDiv.classList.add('absolute', 'top-1', 'right-1', 'flex', 'gap-1', 'opacity-0', 'group-hover:opacity-100', 'transition-opacity');
+              
+              const editButton = document.createElement('button');
+              editButton.classList.add('p-1', 'bg-blue-500', 'text-white', 'text-xs', 'rounded-full', 'edit-btn');
+              editButton.dataset.id = scheduleForDay.id;
+              editButton.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                </svg>
+              `;
+              
+              const deleteButton = document.createElement('button');
+              deleteButton.classList.add('p-1', 'bg-red-500', 'text-white', 'text-xs', 'rounded-full', 'delete-btn');
+              deleteButton.dataset.id = scheduleForDay.id;
+              deleteButton.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                </svg>
+              `;
+              
+              actionsDiv.appendChild(editButton);
+              actionsDiv.appendChild(deleteButton);
+              
+              scheduleItem.appendChild(subjectSpan);
+              scheduleItem.appendChild(timeSpan);
+              scheduleCell.appendChild(scheduleItem);
+              scheduleCell.appendChild(actionsDiv);
+            } else {
+              scheduleCell.textContent = '';
+            }
+            
+            timeRow.appendChild(scheduleCell);
+          });
+
+          scheduleGridBody.appendChild(timeRow);
+        });
+      }
+
+      // Add new schedule
+      function addSchedule(e) {
+        e.preventDefault();
+
+        const className = classSelect.value;
+        const day = daySelect.value;
+        const time = timeInput.value.trim();
+        const subject = subjectInput.value.trim();
+
+        if (!className || !day || !time || !subject) {
+          alert('Semua kolom harus diisi!');
+          return;
+        }
+
+        if (!schedules[className]) {
+          schedules[className] = {};
+        }
+        if (!schedules[className][day]) {
+          schedules[className][day] = [];
+        }
+
+        // Check if schedule already exists at this time
+        const existingSchedule = schedules[className][day].find(item => item.time === time);
+        if (existingSchedule) {
+          alert('Jadwal untuk waktu ini sudah ada. Silakan edit atau hapus jadwal yang sudah ada.');
+          return;
+        }
+
+        const newSchedule = {
+          id: Date.now().toString(),
+          time: time,
+          subject: subject
+        };
+
+        schedules[className][day].push(newSchedule);
+        saveSchedules();
+
+        // Show success feedback
+        const submitBtn = scheduleForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Berhasil!';
+        submitBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+        submitBtn.classList.add('bg-green-500');
+        
+        setTimeout(() => {
+          submitBtn.textContent = originalText;
+          submitBtn.classList.remove('bg-green-500');
+          submitBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+        }, 2000);
+
+        // Reset form
+        timeInput.value = '';
+        subjectInput.value = '';
+        
+        // Refresh view if we're looking at this class
+        if (viewClassSelect.value === className) {
+          renderSchedules(className);
+        }
+      }
+
+      // Find schedule by ID
+      function findScheduleById(id) {
+        for (const className in schedules) {
+          for (const day in schedules[className]) {
+            const schedule = schedules[className][day].find(item => item.id === id);
+            if (schedule) {
+              return { className, day, schedule };
+            }
+          }
+        }
+        return null;
+      }
+
+      // Open edit modal
+      function openEditModal(id) {
+        const found = findScheduleById(id);
+        if (!found) return;
+
+        editScheduleId.value = id;
+        editDaySelect.value = found.day;
+        editTimeInput.value = found.schedule.time;
+        editSubjectInput.value = found.schedule.subject;
+        
+        editModal.classList.remove('hidden');
+      }
+
+      // Save edited schedule
+      function saveEditedSchedule(e) {
+        e.preventDefault();
+        
+        const id = editScheduleId.value;
+        const newDay = editDaySelect.value;
+        const newTime = editTimeInput.value.trim();
+        const newSubject = editSubjectInput.value.trim();
+
+        if (!newTime || !newSubject) {
+          alert('Waktu dan mata pelajaran harus diisi!');
+          return;
+        }
+
+        const found = findScheduleById(id);
+        if (!found) return;
+
+        // Remove from old position
+        schedules[found.className][found.day] = schedules[found.className][found.day].filter(item => item.id !== id);
+
+        // Add to new position
+        if (!schedules[found.className][newDay]) {
+          schedules[found.className][newDay] = [];
+        }
+        
+        schedules[found.className][newDay].push({
+          id: id,
+          time: newTime,
+          subject: newSubject
+        });
+        
+        saveSchedules();
+        editModal.classList.add('hidden');
+        
+        // Refresh view if we're looking at this class
+        if (viewClassSelect.value === found.className) {
+          renderSchedules(found.className);
+        }
+      }
+
+      // Delete schedule
+      function deleteSchedule(id) {
+        if (!confirm('Apakah Anda yakin ingin menghapus jadwal ini?')) return;
+        
+        const found = findScheduleById(id);
+        if (!found) return;
+
+        schedules[found.className][found.day] = schedules[found.className][found.day].filter(item => item.id !== id);
+        saveSchedules();
+        
+        // Refresh view if we're looking at this class
+        if (viewClassSelect.value === found.className) {
+          renderSchedules(found.className);
+        }
+      }
+
+      // Highlight current day
+      function highlightCurrentDay() {
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const today = new Date().getDay();
+        const todayName = days[today];
+        
+        document.querySelectorAll('.grid-header-cell[data-day]').forEach(cell => {
+          cell.classList.remove('day-highlight');
+          if (cell.dataset.day === todayName) {
+            cell.classList.add('day-highlight');
+          }
+        });
+      }
+
+      // Event listeners
+      scheduleForm.addEventListener('submit', addSchedule);
+      viewClassSelect.addEventListener('change', () => renderSchedules(viewClassSelect.value));
+      viewWeekSelect.addEventListener('change', () => renderSchedules(viewClassSelect.value));
+      
+      scheduleGridBody.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.edit-btn');
+        const deleteBtn = e.target.closest('.delete-btn');
+        
+        if (editBtn) {
+          openEditModal(editBtn.dataset.id);
+        } else if (deleteBtn) {
+          deleteSchedule(deleteBtn.dataset.id);
+        }
+      });
+      
+      editForm.addEventListener('submit', saveEditedSchedule);
+      closeEditModal.addEventListener('click', () => editModal.classList.add('hidden'));
+      cancelEdit.addEventListener('click', () => editModal.classList.add('hidden'));
+      
+      printButton.addEventListener('click', () => {
+        alert('Fitur cetak akan tersedia segera!');
+      });
+      
+      exportButton.addEventListener('click', () => {
+        alert('Fitur ekspor akan tersedia segera!');
+      });
+
+      // Initialize
+      highlightCurrentDay();
+      
+      // Set default class if none selected
+      if (!viewClassSelect.value && classSelect.options.length > 0) {
+        viewClassSelect.value = classSelect.options[1].value;
+        renderSchedules(viewClassSelect.value);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Peminjaman & Pengembalian | Perpustakaan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        @media (max-width: 1023px) {
+            #nav-menu {
+                transition: transform 0.3s ease-in-out;
+                transform: translateY(-100%);
+            }
+
+            #nav-menu.active {
+                transform: translateY(0);
+            }
+        }
+        
+        /* Animation for modal */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-animate {
+            animation: modalFadeIn 0.3s ease-out;
+        }
+        
+        .highlight-row {
+            animation: highlight 2s ease-out;
+        }
+        
+        @keyframes highlight {
+            0% { background-color: rgba(254, 252, 191, 0.5); }
+            100% { background-color: transparent; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md fixed top-0 left-0 right-0 z-50">
+        <div class="flex items-center space-x-6">
+            <img src="/images/logo.png" alt="Logo" width="50px" height="50px">
+            <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+            <div id="nav-menu"
+                class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                <span id="active-indicator"
+                    class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+                <a href="index.html" id="beranda-btn"
+                    class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <span>Beranda</span>
+                </a>
+                <a href="pinjam.html" id="peminjaman-btn"
+                    class="relative flex items-center space-x-2 text-white font-semibold bg-green-500 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>Peminjaman</span>
+                </a>
+                <a href="buku.html" id="buku-btn"
+                    class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span>Buku</span>
+                </a>
+                <a href="laporan.html" id="laporan-btn"
+                    class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M19 11H5m14 0a2 2 0 012 2v2a2 2 0 01-2 2h-4m-6 0H5a2 2 0 01-2-2v-2a2 2 0 012-2m7 0V5a2 2 0 012-2h2a2 2 0 012 2v6m-4 0V5a2 2 0 00-2-2H9a2 2 0 00-2 2v6m0 6h12a2 2 0 002-2v-2a2 2 0 00-2-2H7a2 2 0 00-2 2v2a2 2 0 002 2z" />
+                    </svg>
+                    <span>Laporan</span>
+                </a>
+            </div>
+        </div>
+        <div class="flex items-center space-x-6">
+            <div class="relative">
+                <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+            </div>
+            <div id="profile-trigger"
+                class="flex items-center space-x-2 cursor-pointer border-2 border-gray-300 p-1 rounded-2xl">
+                <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Operator" alt="Operator"
+                    class="rounded-2xl h-10 w-10">
+                <div>
+                    <div class="text-sm font-semibold text-gray-800">Operator</div>
+                    <div class="text-xs text-gray-500">Admin</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="p-4 md:p-8 space-y-8 pt-20 mt-14">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Manajemen Peminjaman & Pengembalian</h1>
+                <p class="text-gray-600 mt-1">Kelola transaksi peminjaman dan pengembalian buku perpustakaan</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                <button id="show-loan-modal"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl flex items-center justify-center space-x-2 transition-colors shadow-md hover:shadow-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    <span>Pinjamkan Buku</span>
+                </button>
+                <button id="show-return-modal"
+                    class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl flex items-center justify-center space-x-2 transition-colors shadow-md hover:shadow-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Proses Pengembalian</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistik Peminjaman -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Total Peminjaman</p>
+                        <p class="text-2xl font-bold text-gray-800">1,248</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-blue-100 text-blue-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2"><span class="text-green-500">+12.4%</span> dari bulan lalu</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Peminjaman Aktif</p>
+                        <p class="text-2xl font-bold text-gray-800">876</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-green-100 text-green-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2"><span class="text-green-500">+5.2%</span> dari bulan lalu</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Terlambat</p>
+                        <p class="text-2xl font-bold text-gray-800">24</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-red-100 text-red-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2"><span class="text-red-500">+3</span> dari bulan lalu</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-500">Perpanjangan</p>
+                        <p class="text-2xl font-bold text-gray-800">56</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-purple-100 text-purple-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2"><span class="text-green-500">+8</span> dari bulan lalu</p>
+            </div>
+        </div>
+
+        <!-- Filter Peminjaman -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">Filter Peminjaman</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label for="filter-status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select id="filter-status" name="filter-status"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        <option value="">Semua Status</option>
+                        <option value="active">Aktif</option>
+                        <option value="overdue">Terlambat</option>
+                        <option value="extension">Perpanjangan</option>
+                        <option value="returned">Dikembalikan</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="filter-date" class="block text-sm font-medium text-gray-700 mb-1">Periode</label>
+                    <select id="filter-date" name="filter-date"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        <option value="">Semua Periode</option>
+                        <option value="today">Hari Ini</option>
+                        <option value="week">Minggu Ini</option>
+                        <option value="month">Bulan Ini</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="search-loan" class="block text-sm font-medium text-gray-700 mb-1">Cari Peminjaman</label>
+                    <div class="relative">
+                        <input type="text" id="search-loan" name="search-loan" placeholder="ID Anggota, Nama, atau ID Buku..."
+                            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daftar Peminjaman Aktif -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <h2 class="text-xl font-semibold text-gray-800">Daftar Peminjaman Aktif</h2>
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <input type="text" placeholder="Cari peminjaman..."
+                            class="pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 w-full md:w-64 text-sm">
+                        <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <button class="p-2 rounded-xl border border-gray-300 hover:bg-gray-50">
+                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                ID Peminjaman</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Anggota</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Buku</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Tanggal Pinjam</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Jatuh Tempo</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Status</th>
+                            <th scope="col" class="relative px-6 py-3">
+                                <span class="sr-only">Aksi</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">TRX-2023-0821-001
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full"
+                                            src="https://api.dicebear.com/7.x/adventurer/svg?seed=Mia"
+                                            alt="Mia Williams">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">Mia Williams</div>
+                                        <div class="text-sm text-gray-500">XI IPS 1</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Dasar-Dasar Fisika Kuantum</div>
+                                <div class="text-sm text-gray-500">BK-2020-0789</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">21 Agu 2023</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">04 Sep 2023</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 detail-btn">Detail</button>
+                                <button class="text-green-600 hover:text-green-900 return-btn">Kembalikan</button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">TRX-2023-0820-005
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full"
+                                            src="https://api.dicebear.com/7.x/adventurer/svg?seed=Budi"
+                                            alt="Budi Santoso">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">Budi Santoso</div>
+                                        <div class="text-sm text-gray-500">XII IPA 2</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Sejarah Indonesia: Jilid 1</div>
+                                <div class="text-sm text-gray-500">BK-2019-1234</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">20 Agu 2023</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">03 Sep 2023</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Perpanjangan
+                                    Diajukan</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 detail-btn">Detail</button>
+                                <button class="text-green-600 hover:text-green-900 approve-btn">Setujui</button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors bg-red-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">TRX-2023-0810-012
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full"
+                                            src="https://api.dicebear.com/7.x/adventurer/svg?seed=Siti"
+                                            alt="Siti Aminah">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">Siti Aminah</div>
+                                        <div class="text-sm text-gray-500">X MIPA 3</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Pemrograman Python untuk Pemula</div>
+                                <div class="text-sm text-gray-500">BK-2022-0345</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">10 Agu 2023</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">24 Agu 2023</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Terlambat
+                                    (4 hari)</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 detail-btn">Detail</button>
+                                <button class="text-green-600 hover:text-green-900 return-btn">Kembalikan</button>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">TRX-2023-0825-007
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full"
+                                            src="https://api.dicebear.com/7.x/adventurer/svg?seed=Rudi"
+                                            alt="Rudi Hartono">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">Rudi Hartono</div>
+                                        <div class="text-sm text-gray-500">XI IPA 4</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Pengantar Kecerdasan Buatan</div>
+                                <div class="text-sm text-gray-500">BK-2021-0456</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">25 Agu 2023</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08 Sep 2023</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 detail-btn">Detail</button>
+                                <button class="text-green-600 hover:text-green-900 return-btn">Kembalikan</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-gray-200 pt-4 mt-4">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    <a href="#"
+                        class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Previous
+                    </a>
+                    <a href="#"
+                        class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Next
+                    </a>
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700">
+                            Menampilkan <span class="font-medium">1</span> sampai <span class="font-medium">4</span> dari
+                            <span class="font-medium">24</span> hasil
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <a href="#"
+                                class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Previous</span>
+                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </a>
+                            <a href="#"
+                                class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                1
+                            </a>
+                            <a href="#"
+                                class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                2
+                            </a>
+                            <a href="#"
+                                class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                3
+                            </a>
+                            <span
+                                class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                                ...
+                            </span>
+                            <a href="#"
+                                class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                6
+                            </a>
+                            <a href="#"
+                                class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Next</span>
+                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Peminjaman Buku -->
+    <div id="loan-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+            </div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div
+                class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full modal-animate">
+                <div class="bg-white px-6 py-4 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-semibold text-gray-800">Form Peminjaman Buku</h3>
+                        <button id="close-loan-modal" type="button"
+                            class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <form id="loan-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="member-id" class="block text-sm font-medium text-gray-700 mb-1">ID Anggota*</label>
+                                <div class="flex space-x-2">
+                                    <input type="text" id="member-id" name="member-id" required
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                        placeholder="MEM-2023-XXXX">
+                                    <button type="button" id="search-member"
+                                        class="bg-blue-100 text-blue-700 px-4 rounded-xl hover:bg-blue-200 transition-colors text-sm whitespace-nowrap">
+                                        Cari Anggota
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="member-info" class="hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Informasi Anggota</label>
+                                <div class="bg-gray-50 p-3 rounded-xl">
+                                    <div class="flex items-center space-x-3">
+                                        <img class="h-10 w-10 rounded-full"
+                                            src="https://api.dicebear.com/7.x/adventurer/svg?seed=Anggota"
+                                            alt="Anggota">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900">Budi Santoso</p>
+                                            <p class="text-xs text-gray-500">ID: MEM-2023-0012</p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 grid grid-cols-2 gap-2">
+                                        <div>
+                                            <p class="text-xs text-gray-500">Kelas</p>
+                                            <p class="text-sm">XII IPA 2</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs text-gray-500">Status</p>
+                                            <p class="text-sm text-green-600">Aktif</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="book-id" class="block text-sm font-medium text-gray-700 mb-1">ID/Kode Buku*</label>
+                                <div class="flex space-x-2">
+                                    <input type="text" id="book-id" name="book-id" required
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                        placeholder="BK-2023-XXXX">
+                                    <button type="button" id="search-book"
+                                        class="bg-blue-100 text-blue-700 px-4 rounded-xl hover:bg-blue-200 transition-colors text-sm whitespace-nowrap">
+                                        Cari Buku
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="book-info" class="hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Informasi Buku</label>
+                                <div class="bg-gray-50 p-3 rounded-xl">
+                                    <div class="flex items-start space-x-3">
+                                        <img class="h-12 w-8 rounded-sm object-cover"
+                                            src="https://images-na.ssl-images-amazon.com/images/I/51Ga5GuElyL._AC_UL600_SR600,600_.jpg"
+                                            alt="Buku">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900">Pengantar Kecerdasan Buatan</p>
+                                            <p class="text-xs text-gray-500">BK-2021-0456</p>
+                                            <p class="text-xs mt-1"><span class="font-medium">Pengarang:</span> Prof. Dr. John Doe</p>
+                                            <p class="text-xs"><span class="font-medium">Status:</span> <span class="text-green-600">Tersedia</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="loan-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal
+                                    Peminjaman*</label>
+                                <input type="date" id="loan-date" name="loan-date" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm">
+                            </div>
+                            <div>
+                                <label for="due-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal
+                                    Jatuh Tempo*</label>
+                                <input type="date" id="due-date" name="due-date" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="loan-notes" class="block text-sm font-medium text-gray-700 mb-1">Catatan (Opsional)</label>
+                            <textarea id="loan-notes" name="loan-notes" rows="2"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                placeholder="Tambahkan catatan jika diperlukan"></textarea>
+                        </div>
+
+                        <div class="flex justify-end space-x-3 pt-4">
+                            <button type="button" id="cancel-loan"
+                                class="px-4 py-2 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors text-sm">Batal</button>
+                            <button type="submit"
+                                class="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors text-sm flex items-center space-x-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Proses Peminjaman</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengembalian Buku -->
+    <div id="return-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+            </div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div
+                class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full modal-animate">
+                <div class="bg-white px-6 py-4 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-semibold text-gray-800">Form Pengembalian Buku</h3>
+                        <button id="close-return-modal" type="button"
+                            class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <form id="return-form" class="space-y-4">
+                        <div>
+                            <label for="loan-id" class="block text-sm font-medium text-gray-700 mb-1">ID Transaksi/Kode
+                                Peminjaman*</label>
+                            <div class="flex space-x-2">
+                                <input type="text" id="loan-id" name="loan-id" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                    placeholder="TRX-2023-XXXX">
+                                <button type="button" id="search-loan"
+                                    class="bg-blue-100 text-blue-700 px-4 rounded-xl hover:bg-blue-200 transition-colors text-sm whitespace-nowrap">
+                                    Cari Peminjaman
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="loan-details" class="hidden space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <h3 class="font-medium text-gray-800 mb-2">Informasi Anggota</h3>
+                                    <div class="flex items-center space-x-3 mb-3">
+                                        <img class="h-10 w-10 rounded-full"
+                                            src="https://api.dicebear.com/7.x/adventurer/svg?seed=Budi"
+                                            alt="Budi Santoso">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900">Budi Santoso</p>
+                                            <p class="text-xs text-gray-500">XII IPA 2</p>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <p class="text-xs text-gray-500">ID Anggota</p>
+                                            <p class="text-sm">MEM-2023-0012</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs text-gray-500">Status</p>
+                                            <p class="text-sm text-green-600">Aktif</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <h3 class="font-medium text-gray-800 mb-2">Informasi Buku</h3>
+                                    <div class="flex items-start space-x-3">
+                                        <img class="h-12 w-8 rounded-sm object-cover"
+                                            src="https://images-na.ssl-images-amazon.com/images/I/51Ga5GuElyL._AC_UL600_SR600,600_.jpg"
+                                            alt="Buku">
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900">Pengantar Kecerdasan Buatan</p>
+                                            <p class="text-xs text-gray-500">BK-2021-0456</p>
+                                            <p class="text-xs mt-1"><span class="font-medium">Pengarang:</span> Prof. Dr. John Doe</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <h3 class="font-medium text-gray-800 mb-2">Tanggal Peminjaman</h3>
+                                    <p class="text-sm">15 Agustus 2023</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <h3 class="font-medium text-gray-800 mb-2">Tanggal Jatuh Tempo</h3>
+                                    <p class="text-sm">29 Agustus 2023</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl">
+                                    <h3 class="font-medium text-gray-800 mb-2">Tanggal Pengembalian</h3>
+                                    <div class="flex items-center">
+                                        <input type="date" id="return-date" name="return-date" required
+                                            class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-green-50 border border-green-200 p-4 rounded-xl">
+                                <h3 class="font-medium text-green-800 mb-2">Status Pengembalian</h3>
+                                <p class="text-sm">Buku dikembalikan tepat waktu. Tidak ada denda.</p>
+                            </div>
+                            
+                            <div>
+                                <label for="return-notes" class="block text-sm font-medium text-gray-700 mb-1">Catatan (Opsional)</label>
+                                <textarea id="return-notes" name="return-notes" rows="2"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                    placeholder="Tambahkan catatan jika diperlukan"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end space-x-3 pt-4">
+                            <button type="button" id="cancel-return"
+                                class="px-4 py-2 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors text-sm">Batal</button>
+                            <button type="submit"
+                                class="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-sm flex items-center space-x-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Proses Pengembalian</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Peminjaman -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+            </div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div
+                class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full modal-animate">
+                <div class="bg-white px-6 py-4 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-semibold text-gray-800">Detail Peminjaman</h3>
+                        <button id="close-detail-modal" type="button"
+                            class="text-gray-400 hover:text-gray-500 focus:outline-none">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 border border-blue-100 p-4 rounded-xl">
+                            <h4 class="font-medium text-blue-800 mb-2">ID Peminjaman: TRX-2023-0820-005</h4>
+                            <p class="text-sm text-blue-700">Status: <span class="font-medium">Perpanjangan Diajukan</span></p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <h3 class="font-medium text-gray-800 mb-2">Informasi Anggota</h3>
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <img class="h-10 w-10 rounded-full"
+                                        src="https://api.dicebear.com/7.x/adventurer/svg?seed=Budi"
+                                        alt="Budi Santoso">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Budi Santoso</p>
+                                        <p class="text-xs text-gray-500">XII IPA 2</p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <p class="text-xs text-gray-500">ID Anggota</p>
+                                        <p class="text-sm">MEM-2023-0012</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Status</p>
+                                        <p class="text-sm text-green-600">Aktif</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <h3 class="font-medium text-gray-800 mb-2">Informasi Buku</h3>
+                                <div class="flex items-start space-x-3">
+                                    <img class="h-12 w-8 rounded-sm object-cover"
+                                        src="https://images-na.ssl-images-amazon.com/images/I/91HHxxtA1wL._AC_UL600_SR600,600_.jpg"
+                                        alt="Buku">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Sejarah Indonesia: Jilid 1</p>
+                                        <p class="text-xs text-gray-500">BK-2019-1234</p>
+                                        <p class="text-xs mt-1"><span class="font-medium">Pengarang:</span> Prof. Dr. Sartono Kartodirdjo</p>
+                                        <p class="text-xs"><span class="font-medium">Kategori:</span> Sejarah</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <h3 class="font-medium text-gray-800 mb-2">Tanggal Peminjaman</h3>
+                                <p class="text-sm">20 Agustus 2023</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <h3 class="font-medium text-gray-800 mb-2">Tanggal Jatuh Tempo</h3>
+                                <p class="text-sm">03 September 2023</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <h3 class="font-medium text-gray-800 mb-2">Perpanjangan</h3>
+                                <p class="text-sm">-</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-xl">
+                            <h3 class="font-medium text-yellow-800 mb-2">Status Perpanjangan</h3>
+                            <p class="text-sm">Anggota mengajukan perpanjangan waktu peminjaman. Silakan tinjau dan setujui atau tolak permintaan ini.</p>
+                        </div>
+                        
+                        <div class="flex justify-end space-x-3 pt-4">
+                            <button type="button" id="reject-extension"
+                                class="px-4 py-2 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors text-sm">Tolak</button>
+                            <button type="button" id="approve-extension"
+                                class="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-sm flex items-center space-x-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Setujui Perpanjangan</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile menu toggle
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const navMenu = document.getElementById('nav-menu');
+            
+            hamburgerBtn.addEventListener('click', () => {
+                navMenu.classList.toggle('hidden');
+            });
+
+            // Loan Modal
+            const loanModal = document.getElementById('loan-modal');
+            const showLoanModalBtn = document.getElementById('show-loan-modal');
+            const closeLoanModalBtn = document.getElementById('close-loan-modal');
+            const cancelLoanBtn = document.getElementById('cancel-loan');
+            
+            // Show modal
+            showLoanModalBtn.addEventListener('click', () => {
+                loanModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+            
+            // Hide modal
+            const hideLoanModal = () => {
+                loanModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+            
+            closeLoanModalBtn.addEventListener('click', hideLoanModal);
+            cancelLoanBtn.addEventListener('click', hideLoanModal);
+            
+            // Hide modal when clicking outside
+            loanModal.addEventListener('click', (e) => {
+                if (e.target === loanModal) {
+                    hideLoanModal();
+                }
+            });
+            
+            // Simulate member search
+            const memberIdInput = document.getElementById('member-id');
+            const searchMemberBtn = document.getElementById('search-member');
+            const memberInfo = document.getElementById('member-info');
+            
+            searchMemberBtn.addEventListener('click', () => {
+                if (memberIdInput.value.length > 0) {
+                    memberInfo.classList.remove('hidden');
+                    // Set today's date as loan date
+                    const today = new Date();
+                    const formattedDate = today.toISOString().split('T')[0];
+                    document.getElementById('loan-date').value = formattedDate;
+                    
+                    // Set due date (14 days from today)
+                    const dueDate = new Date();
+                    dueDate.setDate(today.getDate() + 14);
+                    const formattedDueDate = dueDate.toISOString().split('T')[0];
+                    document.getElementById('due-date').value = formattedDueDate;
+                }
+            });
+            
+            // Simulate book search
+            const bookIdInput = document.getElementById('book-id');
+            const searchBookBtn = document.getElementById('search-book');
+            const bookInfo = document.getElementById('book-info');
+            
+            searchBookBtn.addEventListener('click', () => {
+                if (bookIdInput.value.length > 0) {
+                    bookInfo.classList.remove('hidden');
+                }
+            });
+            
+            // Form submission
+            const loanForm = document.getElementById('loan-form');
+            loanForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // Here you would typically send the data to your backend
+                alert('Peminjaman berhasil diproses!');
+                hideLoanModal();
+                loanForm.reset();
+                memberInfo.classList.add('hidden');
+                bookInfo.classList.add('hidden');
+                
+                // Highlight the new row in the table (simulated)
+                const rows = document.querySelectorAll('tbody tr');
+                if (rows.length > 0) {
+                    rows[0].classList.add('highlight-row');
+                    setTimeout(() => {
+                        rows[0].classList.remove('highlight-row');
+                    }, 2000);
+                }
+            });
+            
+            // Return Modal
+            const returnModal = document.getElementById('return-modal');
+            const showReturnModalBtn = document.getElementById('show-return-modal');
+            const closeReturnModalBtn = document.getElementById('close-return-modal');
+            const cancelReturnBtn = document.getElementById('cancel-return');
+            
+            // Show modal
+            showReturnModalBtn.addEventListener('click', () => {
+                returnModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+            
+            // Hide modal
+            const hideReturnModal = () => {
+                returnModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+            
+            closeReturnModalBtn.addEventListener('click', hideReturnModal);
+            cancelReturnBtn.addEventListener('click', hideReturnModal);
+            
+            // Hide modal when clicking outside
+            returnModal.addEventListener('click', (e) => {
+                if (e.target === returnModal) {
+                    hideReturnModal();
+                }
+            });
+            
+            // Simulate loan search
+            const loanIdInput = document.getElementById('loan-id');
+            const searchLoanBtn = document.getElementById('search-loan');
+            const loanDetails = document.getElementById('loan-details');
+            
+            searchLoanBtn.addEventListener('click', () => {
+                if (loanIdInput.value.length > 0) {
+                    loanDetails.classList.remove('hidden');
+                    // Set today's date as return date
+                    const today = new Date();
+                    const formattedDate = today.toISOString().split('T')[0];
+                    document.getElementById('return-date').value = formattedDate;
+                }
+            });
+            
+            // Form submission
+            const returnForm = document.getElementById('return-form');
+            returnForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // Here you would typically send the data to your backend
+                alert('Pengembalian berhasil diproses!');
+                hideReturnModal();
+                returnForm.reset();
+                loanDetails.classList.add('hidden');
+            });
+            
+            // Detail Modal
+            const detailModal = document.getElementById('detail-modal');
+            const closeDetailModalBtn = document.getElementById('close-detail-modal');
+            const detailBtns = document.querySelectorAll('.detail-btn');
+            
+            // Show modal when detail buttons are clicked
+            detailBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    detailModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+            
+            // Hide modal
+            const hideDetailModal = () => {
+                detailModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+            
+            closeDetailModalBtn.addEventListener('click', hideDetailModal);
+            
+            // Hide modal when clicking outside
+            detailModal.addEventListener('click', (e) => {
+                if (e.target === detailModal) {
+                    hideDetailModal();
+                }
+            });
+            
+            // Approve extension
+            const approveExtensionBtn = document.getElementById('approve-extension');
+            approveExtensionBtn.addEventListener('click', () => {
+                alert('Perpanjangan waktu peminjaman telah disetujui!');
+                hideDetailModal();
+            });
+            
+            // Reject extension
+            const rejectExtensionBtn = document.getElementById('reject-extension');
+            rejectExtensionBtn.addEventListener('click', () => {
+                alert('Perpanjangan waktu peminjaman telah ditolak!');
+                hideDetailModal();
+            });
+            
+            // Return buttons in table
+            const returnBtns = document.querySelectorAll('.return-btn');
+            returnBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    showReturnModalBtn.click();
+                    // Simulate filling the loan ID
+                    const loanId = btn.closest('tr').querySelector('td:first-child').textContent.trim();
+                    loanIdInput.value = loanId;
+                    searchLoanBtn.click();
+                });
+            });
+            
+            // Approve buttons in table
+            const approveBtns = document.querySelectorAll('.approve-btn');
+            approveBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btn.closest('tr').querySelector('.detail-btn').click();
+                });
+            });
+        });
+    </script>
+
+</body>
+
+</html>

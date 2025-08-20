@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - SMK Student Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+
+        .attendance-card {
+            transition: all 0.3s ease;
+        }
+
+        .attendance-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .qr-scanner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            display: none;
+        }
+
+        .qr-scanner video {
+            width: 80%;
+            max-width: 500px;
+            border-radius: 10px;
+        }
+
+        .qr-scanner .close-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .file-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: #3b82f6;
+            background-color: #f8fafc;
+        }
+
+        .file-upload.dragover {
+            border-color: #3b82f6;
+            background-color: #e0e7ff;
+        }
+
+        #preview-container {
+            display: none;
+        }
+
+        #preview-image {
+            max-height: 200px;
+            object-fit: contain;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <div class="min-h-screen">
+
+        <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md">
+            <div class="flex items-center space-x-6">
+                <img src="../images/logo.png" alt="Logo" width="50px" height="50px">
+                
+                <!-- <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+        
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                    <span id="active-indicator"
+                        class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+                    <a href="dashboard.html" id="dashboard-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="raport.html" id="raport-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17 14v6m-3-3h6M6 10h2m-2 4h2m-2 4h2m-2 4h2M12 4v16M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z" />
+                        </svg>
+                        <span>Raport</span>
+                    </a>
+                    <a href="attendance.html" id="attendance-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>Attendance</span>
+                    </a>
+                    <a href="#" id="schedule-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Schedule</span>
+                    </a>
+                    <a href="#" id="task-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        <span>Task</span>
+                    </a>
+                    <a href="#" id="profile-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>Profile</span>
+                    </a>
+                </div> -->
+            </div>
+        
+            <div class="flex items-center space-x-6">
+                <div class="relative">
+                    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div id="profile-trigger"
+                    class="flex items-center space-x-2 cursor-pointer border-2 border-gray-300 p-1 rounded-2xl">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Richardo" alt="Richardo"
+                        class="rounded-2xl h-10 w-10">
+                    <div>
+                        <div class="text-sm font-semibold text-gray-800">Richardo</div>
+                        <div class="text-xs text-gray-500">Student</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-4 md:p-8">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">Attendance Record</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8">
+
+                <div class="lg:col-span-2 space-y-4 md:space-y-8">
+                    <!-- Today's Attendance Card -->
+                    <div class="bg-white p-6 rounded-3xl shadow-sm">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4">Today's Attendance</h2>
+                        
+                        <div id="attendance-status" class="mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Today is <span id="current-date" class="font-medium">Monday, August 28, 2025</span></p>
+                                    <p class="text-sm text-gray-500">Current time: <span id="current-time" class="font-medium">08:15 AM</span></p>
+                                </div>
+                                <div id="attendance-badge" class="bg-gray-100 text-gray-800 px-4 py-2 rounded-full text-sm font-medium">
+                                    Not Checked In
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Attendance Options -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <!-- Check In Card -->
+                            <div id="check-in-card" class="attendance-card bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-800">Check In</h3>
+                                    <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                                        <i class="fas fa-sign-in-alt text-green-600"></i>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-500 mb-3">Check in when you arrive at school</p>
+                                <div id="check-in-time" class="text-sm text-gray-400">-</div>
+                                <button id="check-in-btn"
+                                    class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition duration-200">
+                                    Check In Now
+                                </button>
+                            </div>
+                            
+                            <!-- Check Out Card -->
+                            <div id="check-out-card" class="attendance-card bg-white border border-gray-200 rounded-2xl p-4 shadow-sm opacity-50">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-800">Check Out</h3>
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                        <i class="fas fa-sign-out-alt text-blue-600"></i>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-500 mb-3">Check out when you leave school</p>
+                                <div id="check-out-time" class="text-sm text-gray-400">-</div>
+                                <button id="check-out-btn"
+                                    class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition duration-200"
+                                    disabled>
+                                    Check Out
+                                </button>
+                            </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Absence Options -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Sick Leave Card -->
+                            <div class="attendance-card bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-800">Sick Leave</h3>
+                                    <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                                        <i class="fas fa-head-side-cough text-red-600"></i>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-500 mb-3">Submit if you're sick with medical letter</p>
+                                <button id="sick-leave-btn" class="w-full mt-4 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition duration-200">
+                                    Submit Sick Leave
+                                </button>
+                            </div>
+                            
+                            <!-- Permission Leave Card -->
+                            <div class="attendance-card bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="font-semibold text-gray-800">Permission Leave</h3>
+                                    <div class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                                        <i class="fas fa-file-signature text-yellow-600"></i>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-500 mb-3">Submit if you have permission letter</p>
+                                <button id="permission-leave-btn" class="w-full mt-4 bg-yellow-600 hover:bg-yellow-700 text-white py-2 px-4 rounded-lg transition duration-200">
+                                    Submit Permission
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- QR Code Scanner Button -->
+                        <div class="mt-6">
+                            <button id="scan-qr-btn" class="w-full border-2 border-dashed border-gray-300 rounded-2xl py-4 flex flex-col items-center justify-center hover:bg-gray-50 transition">
+                                <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-2">
+                                    <i class="fas fa-qrcode text-purple-600 text-xl"></i>
+                                </div>
+                                <span class="font-medium text-gray-700">Scan QR Code for Attendance</span>
+                                <span class="text-sm text-gray-500">Available at school locations</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                                        <!-- Attendance History -->
+                                        <div class="bg-white p-6 rounded-3xl shadow-sm">
+                                            <div class="flex justify-between items-center mb-6">
+                                                <h2 class="text-xl font-bold text-gray-800">Attendance History</h2>
+                                                <select id="history-filter"
+                                                    class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                                                    <option value="all">All Records</option>
+                                                    <option value="month">This Month</option>
+                                                    <option value="week">This Week</option>
+                                                </select>
+                                            </div>
+                                        
+                                            <div class="overflow-x-auto">
+                                                <table class="min-w-full divide-y divide-gray-200">
+                                                    <thead class="bg-gray-50">
+                                                        <tr>
+                                                            <th scope="col"
+                                                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                                            <th scope="col"
+                                                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check In
+                                                            </th>
+                                                            <th scope="col"
+                                                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check Out
+                                                            </th>
+                                                            <th scope="col"
+                                                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody class="bg-white divide-y divide-gray-200">
+                                                        <!-- Sample data - would be populated from backend -->
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Mon, Aug 28</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">07:45 AM</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">02:30 PM</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span
+                                                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Present</span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Fri, Aug 25</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08:00 AM</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">02:15 PM</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span
+                                                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Present</span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Thu, Aug 24</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">-</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">-</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span
+                                                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Absent</span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Wed, Aug 23</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">08:15 AM</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">01:45 PM</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span
+                                                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Half
+                                                                    Day</span>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Tue, Aug 22</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">07:50 AM</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">02:30 PM</td>
+                                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                <span
+                                                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Present</span>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        
+                                            <div class="mt-4 flex justify-between items-center">
+                                                <div class="text-sm text-gray-500">Showing 1 to 5 of 25 entries</div>
+                                                <div class="flex space-x-2">
+                                                    <button class="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white text-gray-700 hover:bg-gray-50">
+                                                        Previous
+                                                    </button>
+                                                    <button class="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white text-gray-700 hover:bg-gray-50">
+                                                        Next
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        </div>
+
+                                    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div id="qr-scanner" class="qr-scanner">
+        <video id="qr-video" playsinline></video>
+        <button id="close-qr-btn" class="close-btn">Close Scanner</button>
+    </div>
+
+    <!-- Leave Request Modal -->
+    <div id="leave-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modal-title" class="text-xl font-bold text-gray-800">Submit Leave Request</h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="leave-form">
+                <input type="hidden" id="leave-type" name="leave-type" value="">
+                
+                <div class="mb-4">
+                    <label for="leave-date" class="block text-sm font-medium text-gray-700 mb-1">Leave Date</label>
+                    <input type="date" id="leave-date" name="leave-date" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                
+                <div class="mb-4">
+                    <label for="leave-reason" class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+                    <textarea id="leave-reason" name="leave-reason" rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                              placeholder="Explain your reason for leave..."></textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Attachment</label>
+                    <div id="file-upload" class="file-upload p-4 text-center cursor-pointer">
+                        <div id="upload-instructions">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                            <p class="text-sm text-gray-500">Drag & drop your file here or click to browse</p>
+                            <p class="text-xs text-gray-400 mt-1">Supports: JPG, PNG, PDF (Max 5MB)</p>
+                        </div>
+                        <input type="file" id="leave-file" name="leave-file" accept=".jpg,.jpeg,.png,.pdf" class="hidden">
+                        <div id="preview-container" class="mt-2">
+                            <img id="preview-image" src="#" alt="Preview" class="mx-auto mb-2">
+                            <button id="remove-file" type="button" class="text-sm text-red-600 hover:text-red-800">Remove File</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3">
+                    <button type="button" id="cancel-leave" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" id="submit-leave" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        Submit Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            /** ------------------------------
+             * Navigation Active State
+             -------------------------------*/
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+
+            function moveIndicator(targetElement) {
+                if (!targetElement) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+
+                activeIndicator.style.left = (targetRect.left - menuRect.left) + 'px';
+                activeIndicator.style.width = targetRect.width + 'px';
+            }
+
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white', 'font-semibold');
+                    link.classList.add('text-gray-500', 'hover:text-gray-900');
+                });
+                if (targetElement) {
+                    targetElement.classList.add('text-white', 'font-semibold');
+                    targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+                }
+            }
+
+            // Set initial active state (Attendance)
+            const initialActiveButton = document.getElementById('attendance-btn');
+            if (initialActiveButton && window.innerWidth >= 1024) {
+                moveIndicator(initialActiveButton);
+                setActive(initialActiveButton);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (event) {
+                    if (this.id === 'attendance-btn') {
+                        event.preventDefault();
+                    }
+                    if (window.innerWidth >= 1024) {
+                        moveIndicator(this);
+                        setActive(this);
+                    }
+                    navMenu.classList.add('hidden');
+                });
+            });
+
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActiveButton = document.querySelector('#nav-menu a.text-white');
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                        setActive(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+
+            /** ------------------------------
+             * Update Date & Time
+             -------------------------------*/
+            function updateDateTime() {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+
+                let hours = now.getHours();
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12 || 12;
+
+                document.getElementById('current-time').textContent = `${hours}:${minutes} ${ampm}`;
+
+                // set leave-date default
+                const today = now.toISOString().split('T')[0];
+                const leaveDateInput = document.getElementById('leave-date');
+                if (leaveDateInput) {
+                    leaveDateInput.value = today;
+                    leaveDateInput.min = today;
+                }
+            }
+
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+
+            /** ------------------------------
+             * Attendance Check In/Out
+             -------------------------------*/
+            const checkInBtn = document.getElementById('check-in-btn');
+            const checkOutBtn = document.getElementById('check-out-btn');
+            const checkInTime = document.getElementById('check-in-time');
+            const checkOutTime = document.getElementById('check-out-time');
+            const attendanceBadge = document.getElementById('attendance-badge');
+            const checkOutCard = document.getElementById('check-out-card');
+
+            checkInBtn.addEventListener('click', function () {
+                const now = new Date();
+                const timeString = formatTime(now);
+
+                checkInTime.textContent = timeString;
+                checkInTime.classList.replace('text-gray-400', 'text-gray-800');
+                checkInTime.classList.add('font-medium');
+
+                checkInBtn.disabled = true;
+                checkInBtn.classList.replace('bg-green-600', 'bg-gray-400');
+                checkInBtn.classList.remove('hover:bg-green-700');
+                checkInBtn.classList.add('cursor-not-allowed');
+                checkInBtn.textContent = 'Checked In';
+
+                checkOutBtn.disabled = false;
+                checkOutBtn.classList.replace('bg-blue-400', 'bg-blue-600');
+                checkOutBtn.classList.add('hover:bg-blue-700');
+                checkOutCard.classList.remove('opacity-50');
+
+                attendanceBadge.textContent = 'Checked In';
+                attendanceBadge.className = 'px-2 py-1 text-sm rounded bg-green-100 text-green-800';
+
+                console.log('Checked in at:', now.toISOString());
+            });
+
+            checkOutBtn.addEventListener('click', function () {
+                const now = new Date();
+                const timeString = formatTime(now);
+
+                checkOutTime.textContent = timeString;
+                checkOutTime.classList.replace('text-gray-400', 'text-gray-800');
+                checkOutTime.classList.add('font-medium');
+
+                checkOutBtn.disabled = true;
+                checkOutBtn.classList.replace('bg-blue-600', 'bg-gray-400');
+                checkOutBtn.classList.remove('hover:bg-blue-700');
+                checkOutBtn.classList.add('cursor-not-allowed');
+                checkOutBtn.textContent = 'Checked Out';
+
+                attendanceBadge.textContent = 'Present Today';
+                attendanceBadge.className = 'px-2 py-1 text-sm rounded bg-blue-100 text-blue-800';
+
+                console.log('Checked out at:', now.toISOString());
+            });
+
+            function formatTime(date) {
+                let hours = date.getHours();
+                const minutes = date.getMinutes().toString().padStart(2, '0');
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12 || 12;
+                return `${hours}:${minutes} ${ampm}`;
+            }
+
+            /** ------------------------------
+             * QR Scanner Simulation
+             -------------------------------*/
+            const qrScanner = document.getElementById('qr-scanner');
+            const scanQrBtn = document.getElementById('scan-qr-btn');
+            const closeQrBtn = document.getElementById('close-qr-btn');
+            const qrVideo = document.getElementById('qr-video');
+
+            scanQrBtn.addEventListener('click', function () {
+                qrScanner.style.display = 'flex';
+                navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+                    .then(function (stream) {
+                        qrVideo.srcObject = stream;
+                        qrVideo.play();
+                    })
+                    .catch(function () {
+                        setTimeout(simulateQrScan, 2000);
+                    });
+            });
+
+            closeQrBtn.addEventListener('click', function () {
+                qrScanner.style.display = 'none';
+                const stream = qrVideo.srcObject;
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    qrVideo.srcObject = null;
+                }
+            });
+
+            function simulateQrScan() {
+                alert('Attendance recorded successfully via QR code!');
+                qrScanner.style.display = 'none';
+                checkInBtn.click(); // langsung trigger check-in UI
+            }
+
+            /** ------------------------------
+             * Leave Request Modal
+             -------------------------------*/
+            const leaveModal = document.getElementById('leave-modal');
+            const sickLeaveBtn = document.getElementById('sick-leave-btn');
+            const permissionLeaveBtn = document.getElementById('permission-leave-btn');
+            const closeModalBtn = document.getElementById('close-modal');
+            const cancelLeaveBtn = document.getElementById('cancel-leave');
+            const modalTitle = document.getElementById('modal-title');
+            const leaveTypeInput = document.getElementById('leave-type');
+            const leaveForm = document.getElementById('leave-form');
+            const fileUpload = document.getElementById('file-upload');
+            const leaveFileInput = document.getElementById('leave-file');
+            const uploadInstructions = document.getElementById('upload-instructions');
+            const previewContainer = document.getElementById('preview-container');
+            const previewImage = document.getElementById('preview-image');
+            const removeFileBtn = document.getElementById('remove-file');
+
+            sickLeaveBtn.addEventListener('click', () => openModal('sick', 'Submit Sick Leave'));
+            permissionLeaveBtn.addEventListener('click', () => openModal('permission', 'Submit Permission Leave'));
+
+            function openModal(type, title) {
+                modalTitle.textContent = title;
+                leaveTypeInput.value = type;
+                leaveModal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                leaveModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                resetForm();
+            }
+
+            closeModalBtn.addEventListener('click', closeModal);
+            cancelLeaveBtn.addEventListener('click', closeModal);
+
+            /** File Upload Handling */
+            fileUpload.addEventListener('click', () => leaveFileInput.click());
+            fileUpload.addEventListener('dragover', e => {
+                e.preventDefault();
+                fileUpload.classList.add('dragover');
+            });
+            fileUpload.addEventListener('dragleave', () => fileUpload.classList.remove('dragover'));
+            fileUpload.addEventListener('drop', e => {
+                e.preventDefault();
+                fileUpload.classList.remove('dragover');
+                if (e.dataTransfer.files.length) handleFileSelection(e.dataTransfer.files[0]);
+            });
+            leaveFileInput.addEventListener('change', function () {
+                if (this.files.length) handleFileSelection(this.files[0]);
+            });
+
+            function handleFileSelection(file) {
+                const validTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+                const maxSize = 5 * 1024 * 1024;
+
+                if (!validTypes.includes(file.type)) {
+                    alert('Error: Only JPG, PNG, or PDF files are allowed.');
+                    return;
+                }
+                if (file.size > maxSize) {
+                    alert('Error: File size exceeds 5MB limit.');
+                    return;
+                }
+
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        previewImage.src = e.target.result;
+                        uploadInstructions.style.display = 'none';
+                        previewContainer.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewImage.src = '';
+                    previewImage.alt = file.name;
+                    uploadInstructions.style.display = 'none';
+                    previewContainer.style.display = 'block';
+                }
+            }
+
+            removeFileBtn.addEventListener('click', e => {
+                e.stopPropagation();
+                leaveFileInput.value = '';
+                uploadInstructions.style.display = 'block';
+                previewContainer.style.display = 'none';
+            });
+
+            /** Form Submission */
+            leaveForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const leaveType = leaveTypeInput.value;
+                const leaveDate = document.getElementById('leave-date').value;
+                const leaveReason = document.getElementById('leave-reason').value;
+                const file = leaveFileInput.files[0];
+
+                if (!leaveDate || !leaveReason.trim() || !file) {
+                    alert('Please complete all fields and attach a document.');
+                    return;
+                }
+
+                alert(`${leaveType === 'sick' ? 'Sick leave' : 'Permission leave'} submitted successfully!`);
+
+                attendanceBadge.textContent = leaveType === 'sick' ? 'Sick Leave' : 'Permission Leave';
+                attendanceBadge.className = leaveType === 'sick'
+                    ? 'px-2 py-1 text-sm rounded bg-red-100 text-red-800'
+                    : 'px-2 py-1 text-sm rounded bg-yellow-100 text-yellow-800';
+
+                checkInBtn.disabled = true;
+                checkOutBtn.disabled = true;
+                checkInBtn.textContent = 'On Leave';
+                checkInBtn.className = 'bg-gray-400 cursor-not-allowed px-4 py-2 rounded';
+                checkOutBtn.className = 'bg-gray-400 cursor-not-allowed px-4 py-2 rounded';
+
+                closeModal();
+            });
+
+            function resetForm() {
+                leaveForm.reset();
+                leaveFileInput.value = '';
+                uploadInstructions.style.display = 'block';
+                previewContainer.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>

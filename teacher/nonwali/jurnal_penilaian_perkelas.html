@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Penilaian - Teacher Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+        
+        .dropdown-menu {
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+        }
+        
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+        
+        .input-grade {
+            width: 60px;
+            text-align: center;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .input-grade:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: -1px;
+        }
+        
+        @media (max-width: 640px) {
+            .input-grade {
+                width: 50px;
+                padding: 0.2rem;
+                font-size: 0.875rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div class="min-h-screen flex flex-col">
+        <nav class="flex items-center justify-between px-4 sm:px-6 py-3 bg-white shadow-md">
+            <div class="flex items-center space-x-4 sm:space-x-6">
+                <img src="images/logo.png" alt="Logo" class="w-10 h-10 sm:w-12 sm:h-12">
+
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-4 xl:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0 z-30">
+                    <span id="active-indicator"
+                        class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+                    <a href="dashboard_guru_non_wali.html" id="dashboard-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-3 sm:px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span class="hidden sm:inline">Dashboard</span>
+                    </a>
+                    <a href="teacher_attendance.html" id="attendance-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-3 sm:px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span class="hidden sm:inline">Jurnal Absensi</span>
+                    </a>
+                    <a href="teacher_schedule.html" id="schedule-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-3 sm:px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span class="hidden sm:inline">Jadwal Mengajar</span>
+                    </a>
+
+                    <a href="jurnal_penilaian_perkelas.html" id="penilaian-btn"
+                        class="relative flex items-center space-x-2 text-white font-semibold transition-colors duration-300 rounded-2xl py-2 px-3 sm:px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        <span class="hidden sm:inline">Jurnal Penilaian</span>
+                    </a>
+                    <a href="teacher_profile.html" id="profile-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-3 sm:px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span class="hidden sm:inline">Profile</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4 sm:space-x-6">
+                <div class="relative hidden sm:block">
+                    <svg class="h-6 w-6 text-gray-400 hover:text-gray-600 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div id="profile-trigger"
+                    class="flex items-center space-x-2 cursor-pointer border-2 border-gray-200 hover:border-gray-300 p-1 rounded-2xl relative">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Teacher" alt="Teacher"
+                        class="rounded-2xl h-8 w-8 sm:h-10 sm:w-10">
+                    <div class="hidden sm:block">
+                        <div class="text-sm font-semibold text-gray-800">Mr. Taufik</div>
+                        <div class="text-xs text-gray-500">Teacher</div>
+                    </div>
+                    
+                    <!-- Dropdown Menu -->
+                    <div id="profile-dropdown" class="dropdown-menu absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-40 border border-gray-200">
+                        <a href="teacher_profile.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            Profil Saya
+                        </a>
+                        <div class="border-t border-gray-200 my-1"></div>
+                        <a href="../login.html" id="logout-btn" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                            </svg>
+                            Keluar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="p-4 md:p-6 lg:p-8 flex-1 overflow-y-auto">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800">Jurnal Penilaian</h1>
+                    <p class="text-gray-500 text-sm sm:text-base mt-1">Kelola nilai siswa untuk setiap mata pelajaran yang Anda ajar</p>
+                </div>
+
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm card-hover mb-6">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-800">Jurnal Penilaian Kelas <span id="class-name" class="text-blue-600">X RPL A</span></h2>
+                            <p class="text-sm text-gray-500 mt-1">Semester Genap 2023/2024 - Matematika</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+                            <div class="relative flex-1 sm:w-48">
+                                <select id="class-select"
+                                    class="block w-full rounded-xl border-gray-300 shadow-sm pl-3 pr-8 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                    <option value="XRPLA">X RPL A</option>
+                                    <option value="XRPLB">X RPL B</option>
+                                    <option value="XRPLC">X RPL C</option>
+                                    <option value="XIRPLA">XI RPL A</option>
+                                    <option value="XIRPLB">XI RPL B</option>
+                                    <option value="XIIRPLA">XII RPL A</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <button id="add-assessment-btn"
+                                class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-white bg-green-500 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 whitespace-nowrap">
+                                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd"
+                                        d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                                Tambah Penilaian
+                            </button>
+                            <button class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 whitespace-nowrap">
+                                <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                </svg>
+                                Download
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-0 rounded-2xl shadow-sm overflow-hidden card-hover">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                        No.
+                                    </th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                        Nama Siswa
+                                    </th>
+                                    <th scope="col" class="px-2 sm:px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                        Penilaian Harian 1
+                                    </th>
+                                    <th scope="col" class="px-2 sm:px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                        UTS
+                                    </th>
+                                    <th scope="col" class="px-2 sm:px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                        UAS
+                                    </th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                        Aksi
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="assessment-table-body" class="bg-white divide-y divide-gray-200">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500">1</td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Ahmad Fauzi</td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="85">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="78">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="82">
+                                    </td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                                        <button class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500">2</td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Budi Santoso</td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="90">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="85">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="88">
+                                    </td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                                        <button class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500">3</td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Citra Dewi</td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="78">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="82">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="80">
+                                    </td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                                        <button class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500">4</td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Doni Prasetyo</td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="65">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="70">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="68">
+                                    </td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                                        <button class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500">5</td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Eka Susanti</td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="92">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="95">
+                                    </td>
+                                    <td class="px-2 sm:px-3 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                        <input type="text" class="input-grade rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" value="93">
+                                    </td>
+                                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                                        <button class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Navbar functionality
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+
+            function moveIndicator(targetElement) {
+                if (!targetElement || window.innerWidth < 1024) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+                const newLeft = targetRect.left - menuRect.left;
+                const newWidth = targetRect.width;
+                activeIndicator.style.left = newLeft + 'px';
+                activeIndicator.style.width = newWidth + 'px';
+            }
+
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white', 'font-semibold');
+                    link.classList.add('text-gray-500', 'hover:text-gray-900');
+                });
+                if (targetElement) {
+                    targetElement.classList.add('text-white', 'font-semibold');
+                    targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+                }
+            }
+
+            // Set initial state for "Jurnal Penilaian" button
+            const assessmentBtn = document.getElementById('penilaian-btn');
+            if (assessmentBtn && window.innerWidth >= 1024) {
+                moveIndicator(assessmentBtn);
+                setActive(assessmentBtn);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (event) {
+                    if (window.innerWidth >= 1024) {
+                        moveIndicator(this);
+                        setActive(this);
+                    }
+                    navMenu.classList.add('hidden');
+                });
+            });
+
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActiveButton = document.querySelector('#nav-menu a.text-white');
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                        setActive(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+            
+            // Profile dropdown functionality
+            const profileTrigger = document.getElementById('profile-trigger');
+            const profileDropdown = document.getElementById('profile-dropdown');
+            
+            profileTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!profileTrigger.contains(e.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+            
+            // Class select functionality
+            const classSelect = document.getElementById('class-select');
+            const classNameDisplay = document.getElementById('class-name');
+            
+            classSelect.addEventListener('change', (event) => {
+                classNameDisplay.textContent = event.target.options[event.target.selectedIndex].text;
+            });
+            
+            // Logout functionality
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                    // Here you would typically make an API call to logout
+                    alert('Anda telah keluar dari sistem');
+                    // Then redirect to login page
+                    window.location.href = '../login.html';
+            });
+
+            // Add assessment button functionality
+            const addAssessmentBtn = document.getElementById('add-assessment-btn');
+            
+            addAssessmentBtn.addEventListener('click', function() {
+                const assessmentName = prompt('Masukkan nama penilaian baru:');
+                if (assessmentName) {
+                    alert(`Penilaian "${assessmentName}" akan ditambahkan`);
+                    // Here you would typically add the new assessment column
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

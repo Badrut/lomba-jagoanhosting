@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jadwal Piket Kopsis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        
+        /* Animation for table rows */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in-row {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        
+        /* Hover effect for cards */
+        .schedule-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Pulse animation for loading */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .pulse {
+            animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="min-h-screen">
+
+        <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md">
+            <div class="flex items-center space-x-6">
+                <img src="smk.png" alt="Logo" class="w-10 h-10 rounded-full">
+
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                    <span id="active-indicator"
+                        class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+                    <a href="dashoard_admin.html" id="dashboard-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="home" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="transaksi-admin.html" id="transaksi-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="shopping-cart" class="w-5 h-5"></i>
+                        <span>Transaksi</span>
+                    </a>
+                    <a href="stock.html" id="stock-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="box" class="w-5 h-5"></i>
+                        <span>Stock Barang</span>
+                    </a>
+                    <a href="laporan.html" id="laporan-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+                        <span>Laporan</span>
+                    </a>
+                    <a href="user.html" id="user-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="users" class="w-5 h-5"></i>
+                        <span>Pengguna</span>
+                    </a>
+                    <a href="jadwal.html" id="jadwal-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="calendar" class="w-5 h-5"></i>
+                        <span>Jadwal Piket</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <div class="relative">
+                    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div class="relative">
+                    <div id="profile-trigger"
+                        class="flex items-center space-x-2 cursor-pointer border-2 border-gray-200 p-1 rounded-2xl hover:border-green-500 transition-colors">
+                        <img src="https://placehold.co/40x40/dcfce7/16a34a?text=R" class="w-10 h-10 rounded-full"
+                            alt="User Avatar" />
+                        <div>
+                            <div class="text-sm font-semibold text-gray-800">Richardo</div>
+                            <div class="text-xs text-gray-500">Admin Kopsis</div>
+                        </div>
+                    </div>
+
+                    <div id="profile-dropdown" class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-50 hidden fade-in">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-t-xl flex items-center space-x-2">
+                            <i data-feather="user" class="w-4 h-4 text-gray-400"></i>
+                            <span>Profil Saya</span>
+                        </a>
+                        <a href="login.html" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-b-xl flex items-center space-x-2">
+                            <i data-feather="log-out" class="w-4 h-4"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-4 md:p-6 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Jadwal Piket Kopsis</h2>
+                    <p class="text-gray-600 mt-1">Kelola jadwal piket koperasi sekolah dengan mudah</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex space-x-3">
+                    <button id="print-schedule-btn" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <i data-feather="printer" class="w-4 h-4 mr-2"></i>
+                        Cetak Jadwal
+                    </button>
+                    <button id="refresh-btn" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <i data-feather="refresh-cw" class="w-4 h-4 mr-2"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Schedule Card -->
+                <div class="bg-white p-6 rounded-xl shadow-sm flex-1 transition-all duration-300 schedule-card">
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800">Jadwal Piket Bulanan</h3>
+                            <p class="text-sm text-gray-500">Pilih bulan untuk melihat jadwal piket</p>
+                        </div>
+                        <div class="mt-3 sm:mt-0 flex items-center space-x-2">
+                            <select id="year-select" class="form-select w-24 text-sm text-gray-700 rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200 focus:ring-opacity-50">
+                                <!-- Years will be populated by JS -->
+                            </select>
+                            <select id="month-select" class="form-select w-36 text-sm text-gray-700 rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200 focus:ring-opacity-50">
+                                <!-- Months will be populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="loading-indicator" class="hidden flex items-center justify-center py-10">
+                        <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-green-500"></div>
+                    </div>
+                    
+                    <div id="jadwal-container" class="overflow-x-auto rounded-lg border border-gray-200">
+                        <!-- Schedule content will be loaded here -->
+                        <div class="text-center py-10 text-gray-500">
+                            <i data-feather="calendar" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+                            <p>Memuat jadwal piket...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Card -->
+                <div class="bg-white p-6 rounded-xl shadow-sm flex-1 transition-all duration-300 schedule-card">
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800">Laporan Tahunan</h3>
+                            <p class="text-sm text-gray-500">Distribusi piket per kelas sepanjang tahun</p>
+                        </div>
+                        <div class="mt-3 sm:mt-0 flex space-x-2">
+                            <select id="report-year-select" class="form-select w-24 text-sm text-gray-700 rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring focus:ring-green-200 focus:ring-opacity-50">
+                                <!-- Years will be populated by JS -->
+                            </select>
+                            <button id="download-report-btn" class="inline-flex items-center px-3 py-2 text-sm bg-green-500 text-white rounded-lg shadow-md hover:bg-green-600 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                                <i data-feather="download" class="w-4 h-4 mr-2"></i>
+                                Download PDF
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="laporan-tahunan-container" class="overflow-x-auto rounded-lg border border-gray-200">
+                        <!-- Report content will be loaded here -->
+                        <div class="text-center py-10 text-gray-500">
+                            <i data-feather="file-text" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+                            <p>Memuat laporan tahunan...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Navigation logic (unchanged)
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const currentPage = 'jadwal.html';
+
+            function moveIndicator(targetElement) {
+                if (!targetElement) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+
+                const newLeft = targetRect.left - menuRect.left;
+                const newWidth = targetRect.width;
+
+                activeIndicator.style.left = newLeft + 'px';
+                activeIndicator.style.width = newWidth + 'px';
+            }
+
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white', 'font-semibold', 'bg-green-500');
+                    link.classList.add('text-gray-500', 'hover:text-gray-900');
+                });
+
+                if (targetElement) {
+                    targetElement.classList.add('text-white', 'font-semibold', 'bg-green-500');
+                    targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+                }
+            }
+
+            const initialActiveButton = document.querySelector(`a[href="${currentPage}"]`);
+            if (initialActiveButton && window.innerWidth >= 1024) {
+                moveIndicator(initialActiveButton);
+                setActive(initialActiveButton);
+            } else if (initialActiveButton) {
+                setActive(initialActiveButton);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (event) {
+                    if (window.innerWidth >= 1024) {
+                        moveIndicator(this);
+                        setActive(this);
+                    }
+                    navMenu.classList.add('hidden');
+                });
+            });
+
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActiveButton = document.querySelector(`a[href="${currentPage}"]`);
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+
+            feather.replace();
+
+            // --- Enhanced Schedule & Report Logic ---
+            const jadwalContainer = document.getElementById('jadwal-container');
+            const monthSelect = document.getElementById('month-select');
+            const yearSelect = document.getElementById('year-select');
+            const reportYearSelect = document.getElementById('report-year-select');
+            const laporanContainer = document.getElementById('laporan-tahunan-container');
+            const downloadReportBtn = document.getElementById('download-report-btn');
+            const printScheduleBtn = document.getElementById('print-schedule-btn');
+            const refreshBtn = document.getElementById('refresh-btn');
+            const loadingIndicator = document.getElementById('loading-indicator');
+
+            let currentYear = new Date().getFullYear();
+            let currentMonth = new Date().getMonth();
+
+            // Data dummy untuk rotasi kelas dan jumlah siswa (36)
+            const classRotation = [
+                { name: 'XII A', totalStudents: 36 },
+                { name: 'XII B', totalStudents: 36 },
+                { name: 'XI A', totalStudents: 36 },
+                { name: 'XI B', totalStudents: 36 },
+                { name: 'X A', totalStudents: 36 },
+                { name: 'X B', totalStudents: 36 },
+                { name: 'XI C', totalStudents: 36 },
+                { name: 'XII C', totalStudents: 36 },
+                { name: 'X C', totalStudents: 36 },
+                { name: 'XI D', totalStudents: 36 },
+                { name: 'XII D', totalStudents: 36 },
+                { name: 'X D', totalStudents: 36 }
+            ];
+
+            const studentNames = [
+                'Adi', 'Budi', 'Cinta', 'Dedi', 'Eka', 'Fitri', 'Galih', 'Hadi', 'Intan', 'Joko',
+                'Kartika', 'Lina', 'Marta', 'Nina', 'Odi', 'Prita', 'Qori', 'Rudi', 'Santi', 'Tono',
+                'Udin', 'Vina', 'Wati', 'Xena', 'Yudi', 'Zahra', 'Ayu', 'Bayu', 'Citra', 'Doni',
+                'Ema', 'Fajar', 'Gita', 'Haris', 'Ika', 'Joni'
+            ];
+
+            function getStudentName(absen) {
+                const index = (absen - 1) % studentNames.length;
+                return studentNames[index];
+            }
+
+            function populateYearDropdowns() {
+                const yearDropdowns = [yearSelect, reportYearSelect];
+                const startYear = currentYear - 1;
+                const endYear = currentYear + 1;
+                
+                yearDropdowns.forEach(dropdown => {
+                    dropdown.innerHTML = '';
+                    for (let year = startYear; year <= endYear; year++) {
+                        const option = document.createElement('option');
+                        option.value = year;
+                        option.textContent = year;
+                        if (year === currentYear) {
+                            option.selected = true;
+                        }
+                        dropdown.appendChild(option);
+                    }
+                });
+            }
+
+            function populateMonthDropdown() {
+                const monthNames = [
+                    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                ];
+
+                monthSelect.innerHTML = '';
+                monthNames.forEach((month, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = month;
+                    if (index === currentMonth) {
+                        option.selected = true;
+                    }
+                    monthSelect.appendChild(option);
+                });
+            }
+
+            function showLoading(show) {
+                if (show) {
+                    loadingIndicator.classList.remove('hidden');
+                    jadwalContainer.classList.add('hidden');
+                } else {
+                    loadingIndicator.classList.add('hidden');
+                    jadwalContainer.classList.remove('hidden');
+                }
+            }
+
+            function getJadwal(year, month) {
+                showLoading(true);
+                
+                // Simulate API delay
+                setTimeout(() => {
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    const monthName = new Date(year, month).toLocaleString('id-ID', { month: 'long' });
+                    const { name: className, totalStudents } = classRotation[month];
+                    let startAbsen = 1;
+                    
+                    let html = `
+                        <div class="p-4">
+                            <div class="mb-4 p-3 bg-green-50 rounded-lg border border-green-100">
+                                <div class="flex items-center">
+                                    <i data-feather="info" class="w-5 h-5 text-green-600 mr-2"></i>
+                                    <p class="text-sm text-green-800">
+                                        Kelas <span class="font-semibold">${className}</span> bertugas piket selama bulan ${monthName} ${year}.
+                                        Setiap hari 3 siswa bertugas sesuai absen.
+                                    </p>
+                                </div>
+                            </div>
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hari/Tanggal</th>
+                                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Siswa yang Bertugas</th>
+                                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                    `;
+
+                    for (let day = 1; day <= daysInMonth; day++) {
+                        const date = new Date(year, month, day);
+                        const dayName = date.toLocaleString('id-ID', { weekday: 'long' });
+                        const today = new Date();
+                        const isPast = date < today && date.getDate() !== today.getDate();
+                        const isToday = date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
+
+                        if (date.getDay() === 0 || date.getDay() === 6) {
+                            continue;
+                        }
+
+                        const absen1 = startAbsen;
+                        const absen2 = (absen1 % totalStudents) + 1;
+                        const absen3 = (absen2 % totalStudents) + 1;
+
+                        let statusBadge = '';
+                        if (isToday) {
+                            statusBadge = '<span class="px-2 py-1 text-xs font-semibold leading-none bg-blue-100 text-blue-800 rounded-full">Hari Ini</span>';
+                        } else if (isPast) {
+                            statusBadge = '<span class="px-2 py-1 text-xs font-semibold leading-none bg-green-100 text-green-800 rounded-full">Selesai</span>';
+                        } else {
+                            statusBadge = '<span class="px-2 py-1 text-xs font-semibold leading-none bg-yellow-100 text-yellow-800 rounded-full">Akan Datang</span>';
+                        }
+
+                        html += `
+                            <tr class="fade-in-row ${isToday ? 'bg-blue-50' : ''}">
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">${dayName}</div>
+                                    <div class="text-sm text-gray-500">${day} ${monthName} ${year}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex flex-col space-y-1">
+                                        <div class="flex items-center">
+                                            <span class="inline-block w-6 text-sm text-gray-500">${absen1}.</span>
+                                            <span class="text-sm font-medium text-gray-900">${getStudentName(absen1)}</span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <span class="inline-block w-6 text-sm text-gray-500">${absen2}.</span>
+                                            <span class="text-sm font-medium text-gray-900">${getStudentName(absen2)}</span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <span class="inline-block w-6 text-sm text-gray-500">${absen3}.</span>
+                                            <span class="text-sm font-medium text-gray-900">${getStudentName(absen3)}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    ${statusBadge}
+                                </td>
+                            </tr>
+                        `;
+
+                        startAbsen = (startAbsen + 3) % totalStudents;
+                        if (startAbsen === 0) startAbsen = 1;
+                    }
+
+                    html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    
+                    jadwalContainer.innerHTML = html;
+                    feather.replace();
+                    showLoading(false);
+                }, 500); // Simulated delay
+            }
+
+            function getMonthlyReport(year) {
+                let html = `
+                    <div id="report-content" class="p-4">
+                        <div class="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-100">
+                            <div class="flex items-center">
+                                <i data-feather="info" class="w-5 h-5 text-blue-600 mr-2"></i>
+                                <p class="text-sm text-blue-800">
+                                    Berikut adalah distribusi jadwal piket per kelas untuk tahun ${year}.
+                                    Setiap kelas bertugas selama 1 bulan penuh.
+                                </p>
+                            </div>
+                        </div>
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bulan</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah Siswa</th>
+                                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                `;
+
+                const monthNames = [
+                    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                ];
+
+                const currentMonth = new Date().getMonth();
+                const currentYear = new Date().getFullYear();
+
+                classRotation.forEach((item, index) => {
+                    const isPast = index < currentMonth && year === currentYear;
+                    const isCurrent = index === currentMonth && year === currentYear;
+                    const isFuture = index > currentMonth && year === currentYear || year > currentYear;
+                    
+                    let statusBadge = '';
+                    if (isCurrent) {
+                        statusBadge = '<span class="px-2 py-1 text-xs font-semibold leading-none bg-blue-100 text-blue-800 rounded-full">Sedang Berjalan</span>';
+                    } else if (isPast) {
+                        statusBadge = '<span class="px-2 py-1 text-xs font-semibold leading-none bg-green-100 text-green-800 rounded-full">Selesai</span>';
+                    } else {
+                        statusBadge = '<span class="px-2 py-1 text-xs font-semibold leading-none bg-yellow-100 text-yellow-800 rounded-full">Akan Datang</span>';
+                    }
+
+                    html += `
+                        <tr class="fade-in-row ${isCurrent ? 'bg-blue-50' : ''}">
+                            <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${monthNames[index]}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">${item.name}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${item.totalStudents} siswa</td>
+                            <td class="px-4 py-3 whitespace-nowrap">${statusBadge}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                laporanContainer.innerHTML = html;
+                feather.replace();
+            }
+
+            function downloadReport() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'pt', 'a4');
+                const reportElement = document.getElementById('report-content');
+                const year = reportYearSelect.value;
+
+                doc.setProperties({
+                    title: `Laporan Piket Kopsis ${year}`,
+                    subject: 'Distribusi jadwal piket per kelas',
+                    author: 'Kopsis SMK',
+                    keywords: 'jadwal, piket, kopsis, sekolah',
+                    creator: 'Kopsis SMK'
+                });
+
+                // Add header
+                doc.setFontSize(18);
+                doc.setTextColor(40, 40, 40);
+                doc.text(`Laporan Piket Kopsis Tahun ${year}`, 40, 40);
+                
+                doc.setFontSize(12);
+                doc.setTextColor(100, 100, 100);
+                doc.text(`Dibuat pada: ${new Date().toLocaleDateString('id-ID')}`, 40, 60);
+                
+                // Add line separator
+                doc.setDrawColor(200, 200, 200);
+                doc.line(40, 70, 555, 70);
+
+                doc.html(reportElement, {
+                    callback: function (doc) {
+                        // Add footer
+                        const pageCount = doc.internal.getNumberOfPages();
+                        for (let i = 1; i <= pageCount; i++) {
+                            doc.setPage(i);
+                            doc.setFontSize(10);
+                            doc.setTextColor(150, 150, 150);
+                            doc.text(`Halaman ${i} dari ${pageCount}`, doc.internal.pageSize.width - 60, doc.internal.pageSize.height - 20);
+                            doc.text('© Kopsis SMK', 40, doc.internal.pageSize.height - 20);
+                        }
+                        
+                        doc.save(`Laporan_Piket_Kopsis_${year}.pdf`);
+                    },
+                    margin: [80, 40, 40, 40],
+                    x: 40,
+                    y: 80,
+                    html2canvas: {
+                        scale: 0.75,
+                        letterRendering: true,
+                        useCORS: true
+                    },
+                    autoPaging: 'text'
+                });
+            }
+
+            function printSchedule() {
+                const year = yearSelect.value;
+                const month = monthSelect.value;
+                const monthName = new Date(year, month).toLocaleString('id-ID', { month: 'long' });
+                const { name: className } = classRotation[month];
+                
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Jadwal Piket Kopsis ${monthName} ${year}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            .header { text-align: center; margin-bottom: 20px; }
+                            .header h1 { margin-bottom: 5px; }
+                            .header p { margin-top: 0; color: #555; }
+                            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                            th { background-color: #f2f2f2; }
+                            .footer { margin-top: 30px; text-align: right; font-size: 12px; color: #777; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <h1>Jadwal Piket Kopsis</h1>
+                            <p>Bulan ${monthName} ${year} - Kelas ${className}</p>
+                        </div>
+                        ${jadwalContainer.innerHTML}
+                        <div class="footer">
+                            <p>Dicetak pada ${new Date().toLocaleString('id-ID')}</p>
+                        </div>
+                        <script>
+                            window.onload = function() {
+                                window.print();
+                                setTimeout(function() {
+                                    window.close();
+                                }, 1000);
+                            };
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+            }
+
+            // Event Listeners
+            monthSelect.addEventListener('change', (event) => {
+                const selectedMonth = parseInt(event.target.value);
+                const selectedYear = parseInt(yearSelect.value);
+                getJadwal(selectedYear, selectedMonth);
+            });
+            
+            yearSelect.addEventListener('change', (event) => {
+                const selectedYear = parseInt(event.target.value);
+                const selectedMonth = parseInt(monthSelect.value);
+                getJadwal(selectedYear, selectedMonth);
+            });
+            
+            reportYearSelect.addEventListener('change', (event) => {
+                const selectedYear = parseInt(event.target.value);
+                getMonthlyReport(selectedYear);
+            });
+            
+            downloadReportBtn.addEventListener('click', downloadReport);
+            printScheduleBtn.addEventListener('click', printSchedule);
+            
+            refreshBtn.addEventListener('click', () => {
+                const selectedYear = parseInt(yearSelect.value);
+                const selectedMonth = parseInt(monthSelect.value);
+                getJadwal(selectedYear, selectedMonth);
+                getMonthlyReport(selectedYear);
+            });
+            // Profile Dropdown logic
+const profileTrigger = document.getElementById('profile-trigger');
+const profileDropdown = document.getElementById('profile-dropdown');
+
+profileTrigger.addEventListener('click', function (event) {
+    profileDropdown.classList.toggle('hidden');
+    event.stopPropagation();
+});
+
+window.addEventListener('click', function (event) {
+    if (!profileDropdown.contains(event.target) && !profileTrigger.contains(event.target)) {
+        profileDropdown.classList.add('hidden');
+    }
+});
+
+            // Initial load
+            populateYearDropdowns();
+            populateMonthDropdown();
+            getJadwal(currentYear, currentMonth);
+            getMonthlyReport(currentYear);
+        });
+    </script>
+</body>
+
+</html>

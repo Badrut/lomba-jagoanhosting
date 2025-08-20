@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transaksi Barang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+
+        .item-card.selected {
+            @apply border-2 border-green-500 shadow-lg;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="min-h-screen">
+
+        <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md">
+            <div class="flex items-center space-x-6">
+                <img src="smk.png" alt="Logo" class="w-10 h-10 rounded-full">
+
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                    <span id="active-indicator"
+                        class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+                    <a href="dashoard_admin.html" id="dashboard-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="home" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="transaksi-admin.html" id="transaksi-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="shopping-cart" class="w-5 h-5"></i>
+                        <span>Transaksi</span>
+                    </a>
+                    <a href="stock.html" id="stock-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="box" class="w-5 h-5"></i>
+                        <span>Stock Barang</span>
+                    </a>
+                    <a href="laporan.html" id="laporan-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+                        <span>Laporan</span>
+                    </a>
+                    <a href="user.html" id="user-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="users" class="w-5 h-5"></i>
+                        <span>Pengguna</span>
+                    </a>
+                    <a href="jadwal.html" id="jadwal-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="calendar" class="w-5 h-5"></i>
+                        <span>Jadwal Piket</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <div class="relative">
+                    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div class="relative">
+                    <div id="profile-trigger"
+                        class="flex items-center space-x-2 cursor-pointer border-2 border-gray-200 p-1 rounded-2xl hover:border-green-500 transition-colors">
+                        <img src="https://placehold.co/40x40/dcfce7/16a34a?text=R" class="w-10 h-10 rounded-full"
+                            alt="User Avatar" />
+                        <div>
+                            <div class="text-sm font-semibold text-gray-800">Richardo</div>
+                            <div class="text-xs text-gray-500">Admin Kopsis</div>
+                        </div>
+                    </div>
+
+                    <div id="profile-dropdown" class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg z-50 hidden fade-in">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-t-xl flex items-center space-x-2">
+                            <i data-feather="user" class="w-4 h-4 text-gray-400"></i>
+                            <span>Profil Saya</span>
+                        </a>
+                        <a href="login.html" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-b-xl flex items-center space-x-2">
+                            <i data-feather="log-out" class="w-4 h-4"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-4 md:p-8 flex flex-col md:flex-row gap-6 overflow-y-auto">
+            <div class="md:w-1/2 w-full">
+                <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+                    <div class="bg-green-600 px-6 py-4 flex items-center">
+                        <div class="bg-white p-2 rounded-lg mr-4">
+                            <i data-feather="shopping-cart" class="w-6 h-6 text-green-600"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-semibold text-white">Keranjang Transaksi</h2>
+                            <p class="text-green-100 text-sm">Daftar barang yang akan ditransaksikan</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 md:p-6">
+                        <div id="empty-cart-state" class="hidden flex-col items-center justify-center py-12 text-center">
+                            <i data-feather="shopping-cart" class="w-12 h-12 text-gray-300 mb-4"></i>
+                            <h3 class="text-lg font-medium text-gray-500">Keranjang Kosong</h3>
+                            <p class="text-gray-400 mt-1 max-w-xs">Pilih barang dari daftar untuk memulai transaksi</p>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead class="border-b border-gray-200">
+                                    <tr class="text-left text-sm font-medium text-gray-500">
+                                        <th class="pb-3">Barang</th>
+                                        <th class="pb-3 text-right">Jumlah</th>
+                                        <th class="pb-3 text-right">Harga</th>
+                                        <th class="pb-3 text-right">Subtotal</th>
+                                        <th class="pb-3"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="keranjang-body" class="text-sm text-gray-800 divide-y divide-gray-200">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-6 border-t border-gray-200 pt-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-600">Total Items:</span>
+                                <span id="total-items" class="font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-lg">
+                                <span class="text-gray-800 font-semibold">Total Transaksi:</span>
+                                <span id="total-transaksi" class="text-green-600 font-bold">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 grid grid-cols-2 gap-3">
+                            <button id="clear-keranjang-btn"
+                                class="flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-3 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                disabled>
+                                <i data-feather="trash-2" class="w-5 h-5"></i>
+                                <span>Hapus Semua</span>
+                            </button>
+                            <button id="simpan-transaksi-btn"
+                                class="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                                disabled>
+                                <i data-feather="save" class="w-5 h-5"></i>
+                                <span>Simpan Transaksi</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:w-1/2 w-full">
+                <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+                    <div class="bg-blue-600 px-6 py-4 flex items-center">
+                        <div class="bg-white p-2 rounded-lg mr-4">
+                            <i data-feather="package" class="w-6 h-6 text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl md:text-2xl font-semibold text-white">Daftar Barang</h2>
+                            <p class="text-blue-100 text-sm">Pilih barang yang tersedia</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 border-b border-gray-200">
+                        <div class="relative">
+                            <i data-feather="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" placeholder="Cari barang..." 
+                                class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div id="item-list-container" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="item-card bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:shadow-md transition-shadow duration-200"
+                            data-item-code="PENSIL2B" data-item-name="Pensil 2B" data-item-price="2000">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-lg">Pensil 2B</h4>
+                                        <p class="text-gray-500 text-sm">Kode: PENSIL2B</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Tersedia</span>
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <p class="text-green-600 font-bold">Rp 2.000</p>
+                                    <button class="add-to-cart-btn text-blue-600 hover:text-blue-800">
+                                        <i data-feather="plus-circle" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="item-card bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:shadow-md transition-shadow duration-200"
+                            data-item-code="PENGHP" data-item-name="Penghapus" data-item-price="1000">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-lg">Penghapus</h4>
+                                        <p class="text-gray-500 text-sm">Kode: PENGHP</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Tersedia</span>
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <p class="text-green-600 font-bold">Rp 1.000</p>
+                                    <button class="add-to-cart-btn text-blue-600 hover:text-blue-800">
+                                        <i data-feather="plus-circle" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="item-card bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:shadow-md transition-shadow duration-200"
+                            data-item-code="BTULIS" data-item-name="Buku Tulis" data-item-price="3000">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-lg">Buku Tulis</h4>
+                                        <p class="text-gray-500 text-sm">Kode: BTULIS</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Tersedia</span>
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <p class="text-green-600 font-bold">Rp 3.000</p>
+                                    <button class="add-to-cart-btn text-blue-600 hover:text-blue-800">
+                                        <i data-feather="plus-circle" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="item-card bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:shadow-md transition-shadow duration-200"
+                            data-item-code="BPENA" data-item-name="Bolpoin Hitam" data-item-price="2500">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-lg">Bolpoin Hitam</h4>
+                                        <p class="text-gray-500 text-sm">Kode: BPENA</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Tersedia</span>
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <p class="text-green-600 font-bold">Rp 2.500</p>
+                                    <button class="add-to-cart-btn text-blue-600 hover:text-blue-800">
+                                        <i data-feather="plus-circle" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="item-card bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:shadow-md transition-shadow duration-200"
+                            data-item-code="MINUM" data-item-name="Air Mineral" data-item-price="3000">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold text-lg">Air Mineral</h4>
+                                        <p class="text-gray-500 text-sm">Kode: MINUM</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Tersedia</span>
+                                </div>
+                                <div class="mt-4 flex justify-between items-center">
+                                    <p class="text-green-600 font-bold">Rp 3.000</p>
+                                    <button class="add-to-cart-btn text-blue-600 hover:text-blue-800">
+                                        <i data-feather="plus-circle" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Navigation logic
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+
+            function moveIndicator(targetElement) {
+                if (!targetElement) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+
+                const newLeft = targetRect.left - menuRect.left;
+                const newWidth = targetRect.width;
+
+                activeIndicator.style.left = newLeft + 'px';
+                activeIndicator.style.width = newWidth + 'px';
+            }
+
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white', 'font-semibold', 'bg-green-500');
+                    link.classList.add('text-gray-500', 'hover:text-gray-900');
+                });
+
+                if (targetElement) {
+                    targetElement.classList.add('text-white', 'font-semibold', 'bg-green-500');
+                    targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+                }
+            }
+
+            const initialActiveButton = document.getElementById('transaksi-btn');
+            if (initialActiveButton && window.innerWidth >= 1024) {
+                moveIndicator(initialActiveButton);
+                setActive(initialActiveButton);
+            } else if (initialActiveButton) {
+                setActive(initialActiveButton);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (event) {
+                    if (window.innerWidth >= 1024) {
+                        moveIndicator(this);
+                        setActive(this);
+                    }
+                    navMenu.classList.add('hidden');
+                });
+            });
+
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActiveButton = document.querySelector('#nav-menu a.bg-green-500');
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+            
+            // Profile Dropdown logic
+            const profileTrigger = document.getElementById('profile-trigger');
+            const profileDropdown = document.getElementById('profile-dropdown');
+
+            profileTrigger.addEventListener('click', function (event) {
+                profileDropdown.classList.toggle('hidden');
+                event.stopPropagation();
+            });
+
+            window.addEventListener('click', function (event) {
+                if (!profileDropdown.contains(event.target) && !profileTrigger.contains(event.target)) {
+                    profileDropdown.classList.add('hidden');
+                }
+            });
+
+            feather.replace();
+
+            // --- Transaction Logic ---
+            let dailyTransactionItems = [];
+            let totalTransaksi = 0;
+
+            const itemCards = document.querySelectorAll('.item-card');
+            const simpanTransaksiBtn = document.getElementById('simpan-transaksi-btn');
+            const clearKeranjangBtn = document.getElementById('clear-keranjang-btn');
+            const keranjangBody = document.getElementById('keranjang-body');
+            const totalTransaksiElement = document.getElementById('total-transaksi');
+            const totalItemsElement = document.getElementById('total-items');
+            const emptyCartState = document.getElementById('empty-cart-state');
+
+            // Function to save transactions to localStorage
+            function saveTransactions() {
+                const existingTransactions = JSON.parse(localStorage.getItem('kopsisTransactions')) || [];
+                const currentDate = new Date().toISOString().split('T')[0];
+
+                // Add the current transaction items with today's date
+                const newTransactions = dailyTransactionItems.map(item => ({
+                    ...item,
+                    date: currentDate,
+                    type: 'out'
+                }));
+
+                const updatedTransactions = [...existingTransactions, ...newTransactions];
+                localStorage.setItem('kopsisTransactions', JSON.stringify(updatedTransactions));
+            }
+
+            // Event listener for each item card
+            itemCards.forEach(card => {
+                const addButton = card.querySelector('.add-to-cart-btn');
+                
+                addButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    const itemCode = card.dataset.itemCode;
+                    const itemName = card.dataset.itemName;
+                    const itemPrice = parseInt(card.dataset.itemPrice);
+
+                    const existingItem = dailyTransactionItems.find(item => item.code === itemCode);
+
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        dailyTransactionItems.push({
+                            code: itemCode,
+                            name: itemName,
+                            price: itemPrice,
+                            quantity: 1
+                        });
+                    }
+                    updateKeranjang();
+                });
+            });
+
+            // Event listener for the save button
+            simpanTransaksiBtn.addEventListener('click', function() {
+                if (dailyTransactionItems.length === 0) {
+                    alert('Keranjang transaksi masih kosong!');
+                    return;
+                }
+
+                const confirmation = `
+                    Apakah Anda yakin ingin menyimpan transaksi harian ini?
+                    Total items: ${dailyTransactionItems.reduce((sum, item) => sum + item.quantity, 0)}
+                    Total harga: Rp ${totalTransaksi.toLocaleString('id-ID')}
+                `;
+
+                if (confirm(confirmation)) {
+                    saveTransactions();
+                    alert('Transaksi harian berhasil disimpan!');
+                    dailyTransactionItems = [];
+                    updateKeranjang();
+                }
+            });
+
+            // Event listener for the clear cart button
+            clearKeranjangBtn.addEventListener('click', function() {
+                if (confirm('Apakah Anda yakin ingin menghapus semua item dari keranjang?')) {
+                    dailyTransactionItems = [];
+                    updateKeranjang();
+                }
+            });
+
+            // Function to update the cart display
+            function updateKeranjang() {
+                keranjangBody.innerHTML = '';
+                totalTransaksi = 0;
+                let totalItems = 0;
+
+                // Handle empty cart state
+                if (dailyTransactionItems.length === 0) {
+                    simpanTransaksiBtn.disabled = true;
+                    clearKeranjangBtn.disabled = true;
+                    emptyCartState.classList.remove('hidden');
+                    keranjangBody.innerHTML = '';
+                    totalTransaksiElement.textContent = 'Rp 0';
+                    totalItemsElement.textContent = '0';
+                    itemCards.forEach(card => card.classList.remove('selected'));
+                    return;
+                }
+
+                simpanTransaksiBtn.disabled = false;
+                clearKeranjangBtn.disabled = false;
+                emptyCartState.classList.add('hidden');
+
+                // Render cart items
+                dailyTransactionItems.forEach((item, index) => {
+                    const row = document.createElement('tr');
+                    row.classList.add('hover:bg-gray-50');
+                    const totalHargaItem = item.quantity * item.price;
+                    totalItems += item.quantity;
+                    
+                    row.innerHTML = `
+                        <td class="py-4 font-medium">${item.name}</td>
+                        <td class="py-4 text-right">
+                            <div class="flex items-center justify-end space-x-2">
+                                <button class="decrement-btn text-gray-500 hover:text-gray-900" data-index="${index}">
+                                    <i data-feather="minus-circle" class="w-5 h-5"></i>
+                                </button>
+                                <span class="quantity-display font-medium w-6 text-center">${item.quantity}</span>
+                                <button class="increment-btn text-gray-500 hover:text-gray-900" data-index="${index}">
+                                    <i data-feather="plus-circle" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-4 text-right">Rp ${item.price.toLocaleString('id-ID')}</td>
+                        <td class="py-4 text-right font-medium">Rp ${totalHargaItem.toLocaleString('id-ID')}</td>
+                        <td class="py-4 text-right">
+                            <button class="delete-btn text-red-500 hover:text-red-700" data-index="${index}">
+                                <i data-feather="trash-2" class="w-5 h-5"></i>
+                            </button>
+                        </td>
+                    `;
+                    keranjangBody.appendChild(row);
+                    totalTransaksi += totalHargaItem;
+                });
+
+                totalTransaksiElement.textContent = `Rp ${totalTransaksi.toLocaleString('id-ID')}`;
+                totalItemsElement.textContent = totalItems;
+                feather.replace(); // Re-render feather icons
+
+                // Add event listeners for new buttons
+                keranjangBody.querySelectorAll('.increment-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = this.dataset.index;
+                        dailyTransactionItems[index].quantity += 1;
+                        updateKeranjang();
+                    });
+                });
+
+                keranjangBody.querySelectorAll('.decrement-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = this.dataset.index;
+                        if (dailyTransactionItems[index].quantity > 1) {
+                            dailyTransactionItems[index].quantity -= 1;
+                        } else {
+                            // If quantity becomes 0, remove the item
+                            dailyTransactionItems.splice(index, 1);
+                        }
+                        updateKeranjang();
+                    });
+                });
+
+                keranjangBody.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = this.dataset.index;
+                        dailyTransactionItems.splice(index, 1);
+                        updateKeranjang();
+                    });
+                });
+
+                // Update selected state of item cards
+                const cartItemCodes = dailyTransactionItems.map(item => item.code);
+                itemCards.forEach(card => {
+                    if (cartItemCodes.includes(card.dataset.itemCode)) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                });
+            }
+
+            // Initial render
+            updateKeranjang();
+        });
+    </script>
+</body>
+
+</html>

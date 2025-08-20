@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMK NEGERI 2 KARANGANYAR</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        .typewriter-container {
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: .15em solid black;
+            animation:
+                typing-combined 2.5s steps(23, end) forwards,
+                blink-caret .75s step-end infinite;
+        }
+
+        @keyframes typing-combined {
+            from {
+                width: 0
+            }
+
+            to {
+                width: 100%
+            }
+        }
+
+        @keyframes blink-caret {
+
+            from,
+            to {
+                border-color: transparent
+            }
+
+            50% {
+                border-color: black;
+            }
+        }
+
+        .blinking-logo {
+            animation: blink 1.5s infinite alternate;
+        }
+
+        .bg-green-500 {
+            background-color: #10C350;
+        }
+
+        @keyframes blink {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <div id="loading-screen"
+        class="fixed inset-0 flex flex-col justify-center items-center bg-white z-50 transition-opacity duration-1000 ease-in-out">
+        <div class="flex flex-col items-center md:flex-row">
+            <img src="images/logo.png" alt="Logo SMK NEGERI 2 KARANGANYAR"
+                class="h-32 w-32 mb-4 md:mb-0 md:mr-8 animate-pulse">
+            <div class="typewriter-container flex flex-col items-center md:items-start">
+                <h1 class="text-4xl font-extrabold text-gray-800">SMK NEGERI 2</h1>
+                <p class="text-2xl text-gray-600 mt-2">KARANGANYAR</p>
+            </div>
+        </div>
+        <div class="absolute bottom-16 flex justify-center space-x-4 w-full">
+            <img src="images/pk.png" alt="Logo Sponsor 1" class="h-16 w-auto blinking-logo rounded-md">
+            <img src="images/bisa.png" alt="Logo Sponsor 2" class="h-16 w-auto blinking-logo delay-500">
+            <img src="images/vokasi.png" alt="Logo Sponsor 3" class="h-16 w-auto blinking-logo delay-1000">
+            <img src="images/merdeka.png" alt="Logo Sponsor 4" class="h-16 w-auto blinking-logo delay-1000">
+        </div>
+    </div>
+
+    <div id="main-content" class="opacity-0 transition-opacity duration-1000 ease-in-out">
+        <header class="sticky top-0 z-40 bg-white shadow-sm">
+            <div class="bg-green-500 text-white py-2">
+                <div class="container mx-auto px-4 flex justify-end items-center space-x-4 text-xs">
+                    <a href="#" class="hover:text-gray-300">Hubungi Kami</a>
+                    <a href="#" class="hover:text-gray-300">Pusat Bantuan</a>
+                    <a href="#" class="hover:text-gray-300 flex items-center space-x-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <span>Cari</span>
+                    </a>
+                </div>
+            </div>
+
+            <nav class="container mx-auto p-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <img src="images/logo.png" alt="Logo SMK Negeri 2 Karanganyar" class="h-12 w-12">
+                    <div class="text-gray-800 hidden md:inline flex-col">
+                        <h1 class="text-lg font-extrabold text-gray-800">SMK NEGERI 2</h1>
+                        <p class="text-xs text-gray-600">KARANGANYAR</p>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-6 lg:space-x-8">
+                    <a href="#" class="text-gray-600 hover:text-green-600 font-medium">Beranda</a>
+                    <a href="#" class="text-gray-600 hover:text-green-600 font-medium">Profil</a>
+                    <a href="#" class="text-gray-600 hover:text-green-600 font-medium">Program Keahlian</a>
+                    <a href="#" class="text-gray-600 hover:text-green-600 font-medium">Artikel</a>
+                    <a href="#" class="text-gray-600 hover:text-green-600 font-medium">Prestasi</a>
+                </div>
+            </nav>
+        </header>
+
+        <main class="bg-white">
+            <section class="container mx-auto p-8 flex flex-col md:flex-row items-center justify-between min-h-screen">
+                <div class="text-left w-full md:w-1/2 mb-8 md:mb-0">
+                    <h1 class="text-5xl font-extrabold text-gray-900 mb-4">SMK Negeri 2 <br>Karanganyar</h1>
+                    <p class="text-lg text-gray-600 mb-6 max-w-lg">
+                        Mewujudkan pelajar yang berprestasi, berpendidikan karakter, memiliki sopan
+                        santun, dan lulusan siap kerja.
+                    </p>
+                    <a href="#"
+                        class="inline-block bg-green-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-green-700 transition duration-300">
+                        Sejarah Berdirinya<br>SMKN 2 KARANGANYAR
+                    </a>
+                </div>
+                <div class="w-full md:w-1/2 relative flex justify-center items-center h-[500px]">
+                    <img src="images/hero-poster.jpg" alt="Ilustrasi isometrik" class="w-full h-auto max-w-full">
+                </div>
+            </section>
+
+            <section class="bg-gray-100 py-16">
+                <div class="container mx-auto px-8">
+                    <div class="flex flex-col md:flex-row items-start md:space-x-12 mb-16">
+                        <div class="w-full md:w-1/2">
+                            <h2 class="text-4xl font-extrabold text-gray-800 mb-4">Mewujudkan Generasi Unggul dan
+                                Berkarakter</h2>
+                            <p class="text-lg text-gray-600 leading-relaxed">
+                                Kami berkomitmen penuh untuk membekali setiap siswa dengan pendidikan karakter yang
+                                kuat, keunggulan
+                                akademis, dan keterampilan praktis. Lulusan kami siap bersaing di dunia kerja dan
+                                melanjutkan
+                                pendidikan ke jenjang yang lebih tinggi.
+                            </p>
+                        </div>
+                        <div class="w-full md:w-1/2 mt-8 md:mt-0">
+                            <blockquote
+                                class="bg-white p-6 rounded-lg shadow-xl border-l-4 border-green-600 italic text-gray-700">
+                                "Visi kami adalah membentuk pelajar yang berprestasi, berpendidikan karakter, memiliki
+                                sopan santun,
+                                dan siap kerja. Dengan bimbingan dan kurikulum yang relevan, kami yakin setiap siswa
+                                akan mencapai
+                                potensi terbaiknya."
+                                <p class="mt-4 text-right font-semibold text-gray-800">- Anis Faidatul Imamah,
+                                    S.Pd.<br>Kepala
+                                    Sekolah SMK Negeri 2 Karanganyar</p>
+                            </blockquote>
+                        </div>
+                    </div>
+
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-gray-800">SMK N 2 Karanganyar <span
+                                class="text-green-600">dalam
+                                Angka</span></h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+                        <div class="p-6 bg-white rounded-lg shadow-xl flex flex-col items-center justify-center h-48">
+                            <div class="mb-4">
+                                <svg class="w-16 h-16 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-extrabold text-gray-800">583+</h3>
+                            <p class="text-sm text-gray-500 uppercase tracking-wide">Siswa Terdaftar</p>
+                        </div>
+
+                        <div class="p-6 bg-white rounded-lg shadow-xl flex flex-col items-center justify-center h-48">
+                            <div class="mb-4">
+                                <svg class="w-16 h-16 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 12c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-10C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm4-12c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM8 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm8 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-extrabold text-gray-800">37+</h3>
+                            <p class="text-sm text-gray-500 uppercase tracking-wide">Guru & Staf Pengajar</p>
+                        </div>
+
+                        <div class="p-6 bg-white rounded-lg shadow-xl flex flex-col items-center justify-center h-48">
+                            <div class="mb-4">
+                                <svg class="w-16 h-16 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 2c-5.52 0-10 4.48-10 10s4.48 10 10 10 10-4.48 10-10-4.48-10-10-10zm-1 15h2v-6h-2v6zm0-8h2V7h-2v2z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-extrabold text-gray-800">4</h3>
+                            <p class="text-sm text-gray-500 uppercase tracking-wide">Program Keahlian</p>
+                        </div>
+
+                        <div class="p-6 bg-white rounded-lg shadow-xl flex flex-col items-center justify-center h-48">
+                            <div class="mb-4">
+                                <svg class="w-16 h-16 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-extrabold text-gray-800">18+</h3>
+                            <p class="text-sm text-gray-500 uppercase tracking-wide">Rombongan Belajar</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-white py-16">
+                <div class="container mx-auto px-8 text-center">
+                    <h2 class="text-4xl font-bold text-gray-800 mb-12">Program Keahlian</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                        <div class="bg-gray-100 p-6 rounded-lg shadow-xl">
+                            <h3 class="text-xl font-bold text-green-600 mb-2">Teknik Mesin</h3>
+                            <p class="text-gray-600 text-sm">Fokus pada proses manufaktur, perakitan, dan perawatan
+                                mesin industri.</p>
+                        </div>
+                        <div class="bg-gray-100 p-6 rounded-lg shadow-xl">
+                            <h3 class="text-xl font-bold text-green-600 mb-2">Teknik Kain</h3>
+                            <p class="text-gray-600 text-sm">Mempelajari desain, produksi, dan pengolahan tekstil untuk
+                                industri garmen.</p>
+                        </div>
+                        <div class="bg-gray-100 p-6 rounded-lg shadow-xl">
+                            <h3 class="text-xl font-bold text-green-600 mb-2">Teknik Ototronik</h3>
+                            <p class="text-gray-600 text-sm">Gabungan otomotif dan elektronika, mempelajari sistem
+                                kelistrikan kendaraan.</p>
+                        </div>
+                        <div class="bg-gray-100 p-6 rounded-lg shadow-xl">
+                            <h3 class="text-xl font-bold text-green-600 mb-2">Rekayasa Perangkat Lunak</h3>
+                            <p class="text-gray-600 text-sm">Mengembangkan keahlian dalam perancangan, pembuatan, dan
+                                pemeliharaan software.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-green-500 text-white py-16">
+                <div class="container mx-auto px-8">
+                    <h2 class="text-4xl font-bold text-center mb-12">Visi & Misi</h2>
+                    <div class="flex flex-col md:flex-row justify-center space-y-8 md:space-y-0 md:space-x-12">
+                        <div class="w-full md:w-1/2 p-6 bg-green-700 rounded-lg shadow-xl">
+                            <h3 class="text-2xl font-bold mb-4">Visi</h3>
+                            <p>Menjadi sekolah unggulan yang menghasilkan lulusan berakhlak mulia, kompeten, dan siap
+                                bersaing di era global.</p>
+                        </div>
+                        <div class="w-full md:w-1/2 p-6 bg-green-700 rounded-lg shadow-xl">
+                            <h3 class="text-2xl font-bold mb-4">Misi</h3>
+                            <ul class="list-disc list-inside">
+                                <li>Menciptakan lingkungan belajar yang kondusif.</li>
+                                <li>Mengembangkan potensi siswa secara optimal.</li>
+                                <li>Menjalin kerjasama dengan dunia industri.</li>
+                                <li>Menerapkan kurikulum yang relevan.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-white py-16">
+                <div class="container mx-auto px-8">
+                    <div class="mb-12">
+                        <h2 class="text-4xl font-bold text-gray-800">Aplikasi Terkait</h2>
+                        <p class="text-lg text-gray-600 mt-2">Aplikasi lain yang berkaitan dengan SIAKAD.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div
+                            class="bg-green-200 p-6 rounded-lg shadow-xl flex flex-col items-start justify-between h-56">
+                            <div class="flex-grow">
+                                <h3 class="text-2xl font-bold text-green-600">SILASA</h3>
+                                <p class="text-green-600 mt-2">Buka Aplikasi</p>
+                            </div>
+                            <div class="w-full flex justify-end">
+                                <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M9.293 15.293a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L10 16.414l-2.293 2.293a1 1 0 01-1.414-1.414l3-3a1 1 0 011.414 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div
+                            class="bg-green-200 p-6 rounded-lg shadow-xl flex flex-col items-start justify-between h-56">
+                            <div class="flex-grow">
+                                <h3 class="text-2xl font-bold text-green-600">Open Course Ware</h3>
+                                <p class="text-green-600 mt-2">Buka Aplikasi</p>
+                            </div>
+                            <div class="w-full flex justify-end">
+                                <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M9.293 15.293a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L10 16.414l-2.293 2.293a1 1 0 01-1.414-1.414l3-3a1 1 0 011.414 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div
+                            class="bg-yellow-200 p-6 rounded-lg shadow-xl flex flex-col items-start justify-between h-56">
+                            <div class="flex-grow">
+                                <h3 class="text-2xl font-bold text-yellow-800">SPADA</h3>
+                                <p class="text-yellow-600 mt-2">Buka Aplikasi</p>
+                            </div>
+                            <div class="w-full flex justify-end">
+                                <svg class="w-6 h-6 text-yellow-800" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M9.293 15.293a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L10 16.414l-2.293 2.293a1 1 0 01-1.414-1.414l3-3a1 1 0 011.414 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="bg-red-200 p-6 rounded-lg shadow-xl flex flex-col items-start justify-between h-56">
+                            <div class="flex-grow">
+                                <h3 class="text-2xl font-bold text-red-800">KKN UNS</h3>
+                                <p class="text-red-600 mt-2">Buka Aplikasi</p>
+                            </div>
+                            <div class="w-full flex justify-end">
+                                <svg class="w-6 h-6 text-red-800" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M9.293 15.293a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L10 16.414l-2.293 2.293a1 1 0 01-1.414-1.414l3-3a1 1 0 011.414 0z">
+                                    </path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-gray-800 text-white py-12">
+            <div class="container mx-auto px-8 text-center md:text-left">
+                <div class="flex flex-col md:flex-row justify-between items-center space-y-8 md:space-y-0">
+                    <div class="w-full md:w-1/3">
+                        <h3 class="text-2xl font-bold mb-4">SMK NEGERI 2 KARANGANYAR</h3>
+                        <p class="text-gray-400">Jl. Sutan Syahrir No. 1, Karanganyar</p>
+                        <p class="text-gray-400">Telp: (0271) 123456</p>
+                        <p class="text-gray-400">Email: info@smkn2kra.sch.id</p>
+                    </div>
+                    <div class="w-full md:w-1/3">
+                        <h3 class="text-xl font-bold mb-4">Tautan Cepat</h3>
+                        <ul class="text-gray-400">
+                            <li><a href="#" class="hover:text-white">Beranda</a></li>
+                            <li><a href="#" class="hover:text-white">Profil Sekolah</a></li>
+                            <li><a href="#" class="hover:text-white">Program Keahlian</a></li>
+                            <li><a href="#" class="hover:text-white">Hubungi Kami</a></li>
+                        </ul>
+                    </div>
+                    <div class="w-full md:w-1/3 text-center md:text-right">
+                        <h3 class="text-xl font-bold mb-4">Ikuti Kami</h3>
+                        <div class="flex justify-center md:justify-end space-x-4">
+                            <a href="#" class="text-gray-400 hover:text-white">Facebook</a>
+                            <a href="#" class="text-gray-400 hover:text-white">Instagram</a>
+                            <a href="#" class="text-gray-400 hover:text-white">YouTube</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const mainContent = document.getElementById('main-content');
+            const loadingDuration = 3500;
+            setTimeout(() => {
+                loadingScreen.classList.add('opacity-0');
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    mainContent.classList.remove('opacity-0');
+                }, 1000);
+            }, loadingDuration);
+        });
+    </script>
+</body>
+
+</html>

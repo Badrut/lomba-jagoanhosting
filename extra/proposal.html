@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajuan Proposal - Pradana Ambalan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+    }
+    
+    .nav-link.active {
+      background-color: #3b82f6;
+      color: white;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .file-upload {
+      transition: all 0.3s ease;
+    }
+    
+    .file-upload:hover {
+      border-color: #3b82f6;
+      background-color: #f8fafc;
+    }
+    
+    .proposal-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .status-pending {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    
+    .status-approved {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+    
+    .status-rejected {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50">
+
+  <div class="min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-sm relative z-50">
+      <div class="flex items-center space-x-6">
+        <div class="flex items-center space-x-3">
+          <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Pramuka" alt="Ambalan Logo" class="h-10 w-10 rounded-full">
+          <div class="hidden lg:block">
+            <label class="text-lg font-bold text-gray-800 leading-tight">Ambalan</label>
+            <label class="text-sm text-gray-600 leading-tight block">Ki Hajar Dewantara - Nyi Ageng Serang</label>
+          </div>
+        </div>
+        <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+          </svg>
+        </button>
+        <div id="nav-menu"
+          class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-2 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-2 lg:space-y-0">
+          <a href="dashboard.html" id="dashboard-btn"
+            class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-blue-500 hover:text-white transition-colors duration-300 rounded-xl py-2 px-4 z-20">
+            <i data-feather="home" class="w-5 h-5"></i>
+            <span>Beranda</span>
+          </a>
+          <a href="anggota.html" id="anggota-btn"
+            class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-blue-500 hover:text-white transition-colors duration-300 rounded-xl py-2 px-4 z-20">
+            <i data-feather="users" class="w-5 h-5"></i>
+            <span>Kelola Anggota</span>
+          </a>
+          <a href="proposal.html" id="proposal-btn"
+            class="nav-link relative flex items-center space-x-2 text-white font-semibold bg-blue-500 transition-colors duration-300 rounded-xl py-2 px-4 z-20">
+            <i data-feather="file-text" class="w-5 h-5"></i>
+            <span>Ajuan Proposal</span>
+          </a>
+          <a href="agenda.html" id="agenda-btn"
+            class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-blue-500 hover:text-white transition-colors duration-300 rounded-xl py-2 px-4 z-20">
+            <i data-feather="calendar" class="w-5 h-5"></i>
+            <span>Agenda Ambalan</span>
+          </a>
+          <a href="#" onclick="redirectToIndex()"
+            class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-blue-500 hover:text-white transition-colors duration-300 rounded-xl py-2 px-4 z-20">
+            <i data-feather="log-out" class="w-5 h-5"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+      </div>
+      <div class="flex items-center space-x-6">
+        <div class="relative">
+          <button class="text-gray-400 hover:text-gray-600 relative">
+            <i data-feather="bell" class="w-6 h-6"></i>
+            <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+          </button>
+        </div>
+        <div class="flex items-center space-x-2 border-2 border-gray-200 p-1 rounded-xl hover:border-blue-300 transition-colors cursor-pointer">
+          <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Bima" alt="Bima"
+            class="rounded-full h-9 w-9">
+          <div class="hidden sm:block">
+            <div class="text-sm font-semibold text-gray-800">Bima</div>
+            <div class="text-xs text-gray-500">Pradana Ambalan</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="p-4 md:p-6 space-y-6">
+
+      <!-- Header Section -->
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+            <i data-feather="file-text" class="w-6 h-6 mr-2 text-blue-600"></i>
+            Ajuan Proposal
+          </h1>
+          <p class="text-gray-500 mt-1">Kelola pengajuan proposal kegiatan Ambalan</p>
+        </div>
+        <button onclick="openProposalModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center justify-center space-x-2 transition-colors whitespace-nowrap">
+          <i data-feather="plus" class="w-5 h-5"></i>
+          <span>Ajukan Proposal Baru</span>
+        </button>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 card-hover">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-gray-500 font-medium">Total Proposal</p>
+              <h3 class="text-2xl font-bold text-gray-900 mt-1">14</h3>
+            </div>
+            <div class="bg-blue-100 p-3 rounded-lg">
+              <i data-feather="file-text" class="w-6 h-6 text-blue-600"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 card-hover">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-gray-500 font-medium">Disetujui</p>
+              <h3 class="text-2xl font-bold text-gray-900 mt-1">8</h3>
+            </div>
+            <div class="bg-green-100 p-3 rounded-lg">
+              <i data-feather="check-circle" class="w-6 h-6 text-green-600"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 card-hover">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-gray-500 font-medium">Menunggu</p>
+              <h3 class="text-2xl font-bold text-gray-900 mt-1">4</h3>
+            </div>
+            <div class="bg-yellow-100 p-3 rounded-lg">
+              <i data-feather="clock" class="w-6 h-6 text-yellow-600"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 card-hover">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm text-gray-500 font-medium">Ditolak</p>
+              <h3 class="text-2xl font-bold text-gray-900 mt-1">2</h3>
+            </div>
+            <div class="bg-red-100 p-3 rounded-lg">
+              <i data-feather="x-circle" class="w-6 h-6 text-red-600"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Proposal List -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden fade-in">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 border-b border-gray-200">
+          <div class="flex items-center space-x-2">
+            <h3 class="font-semibold text-gray-800">Daftar Proposal</h3>
+            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">14 Proposal</span>
+          </div>
+          <div class="mt-3 sm:mt-0 flex items-center space-x-3">
+            <div class="relative">
+              <select class="appearance-none bg-gray-50 border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
+                <option>Filter Status</option>
+                <option>Disetujui</option>
+                <option>Menunggu</option>
+                <option>Ditolak</option>
+              </select>
+              <i data-feather="chevron-down" class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+            </div>
+            <div class="relative">
+              <select class="appearance-none bg-gray-50 border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
+                <option>Urutkan</option>
+                <option>Terbaru</option>
+                <option>Terlama</option>
+              </select>
+              <i data-feather="chevron-down" class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Proposal</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Ajuan</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Penanggung Jawab</th>
+                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                      <i data-feather="file-text" class="w-5 h-5 text-blue-600"></i>
+                    </div>
+                    <div>
+                      <div class="text-sm font-medium text-gray-900">Lomba Perjusami Tingkat Kabupaten</div>
+                      <div class="text-sm text-gray-500 mt-1">Kegiatan tahunan ambalan</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900">15 Sep 2025</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="proposal-status status-approved">
+                    <i data-feather="check" class="w-3 h-3 mr-1"></i>
+                    Disetujui
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <img class="h-8 w-8 rounded-full mr-2" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Aulia" alt="Aulia">
+                    <span class="text-sm text-gray-900">Aulia Ramadhani</span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                  <button onclick="viewProposal()" class="text-blue-600 hover:text-blue-900">
+                    <i data-feather="eye" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="downloadProposal()" class="text-green-600 hover:text-green-900">
+                    <i data-feather="download" class="w-4 h-4"></i>
+                  </button>
+                </td>
+              </tr>
+              
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                      <i data-feather="file-text" class="w-5 h-5 text-yellow-600"></i>
+                    </div>
+                    <div>
+                      <div class="text-sm font-medium text-gray-900">Pelantikan Anggota Baru 2025</div>
+                      <div class="text-sm text-gray-500 mt-1">Acara penerimaan anggota</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900">20 Sep 2025</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="proposal-status status-pending">
+                    <i data-feather="clock" class="w-3 h-3 mr-1"></i>
+                    Menunggu
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <img class="h-8 w-8 rounded-full mr-2" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Fadil" alt="Fadil">
+                    <span class="text-sm text-gray-900">Fadil Pratama</span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                  <button onclick="viewProposal()" class="text-blue-600 hover:text-blue-900">
+                    <i data-feather="eye" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="editProposal()" class="text-yellow-600 hover:text-yellow-900">
+                    <i data-feather="edit" class="w-4 h-4"></i>
+                  </button>
+                </td>
+              </tr>
+              
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                      <i data-feather="file-text" class="w-5 h-5 text-red-600"></i>
+                    </div>
+                    <div>
+                      <div class="text-sm font-medium text-gray-900">Kemah Bakti Ambalan</div>
+                      <div class="text-sm text-gray-500 mt-1">Perlu revisi anggaran</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900">5 Sep 2025</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="proposal-status status-rejected">
+                    <i data-feather="x" class="w-3 h-3 mr-1"></i>
+                    Ditolak
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <img class="h-8 w-8 rounded-full mr-2" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Adit" alt="Aditya">
+                    <span class="text-sm text-gray-900">Aditya Nugroho</span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                  <button onclick="viewProposal()" class="text-blue-600 hover:text-blue-900">
+                    <i data-feather="eye" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="editProposal()" class="text-yellow-600 hover:text-yellow-900">
+                    <i data-feather="edit" class="w-4 h-4"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+          <div class="flex-1 flex justify-between sm:hidden">
+            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+              Sebelumnya
+            </a>
+            <a href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+              Selanjutnya
+            </a>
+          </div>
+          <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+            <div>
+              <p class="text-sm text-gray-700">
+                Menampilkan
+                <span class="font-medium">1</span>
+                sampai
+                <span class="font-medium">3</span>
+                dari
+                <span class="font-medium">14</span>
+                proposal
+              </p>
+            </div>
+            <div>
+              <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                  <span class="sr-only">Sebelumnya</span>
+                  <i data-feather="chevron-left" class="h-5 w-5"></i>
+                </a>
+                <a href="#" aria-current="page" class="z-10 bg-blue-50 border-blue-500 text-blue-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                  1
+                </a>
+                <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                  2
+                </a>
+                <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                  3
+                </a>
+                <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                  <span class="sr-only">Selanjutnya</span>
+                  <i data-feather="chevron-right" class="h-5 w-5"></i>
+                </a>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proposal Modal -->
+  <div id="proposalModal" class="fixed inset-0 overflow-y-auto hidden z-50">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+        <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+      </div>
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+      <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+          <div class="sm:flex sm:items-start">
+            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
+              <i data-feather="file-text" class="h-6 w-6 text-blue-600"></i>
+            </div>
+            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+              <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                Ajuan Proposal Baru
+              </h3>
+              <div class="mt-4 space-y-4">
+                <div>
+                  <label for="proposalTitle" class="block text-sm font-medium text-gray-700">Judul Proposal</label>
+                  <input type="text" id="proposalTitle" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Contoh: Proposal Kegiatan Perjusami">
+                </div>
+                <div>
+                  <label for="proposalDesc" class="block text-sm font-medium text-gray-700">Deskripsi Kegiatan</label>
+                  <textarea id="proposalDesc" rows="3" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="Jelaskan tujuan dan rencana kegiatan secara singkat"></textarea>
+                </div>
+                <div>
+                  <label for="proposalDate" class="block text-sm font-medium text-gray-700">Tanggal Kegiatan</label>
+                  <input type="date" id="proposalDate" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none">
+                </div>
+                <div>
+                  <label for="proposalBudget" class="block text-sm font-medium text-gray-700">Anggaran (Rp)</label>
+                  <input type="number" id="proposalBudget" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 outline-none" placeholder="5000000">
+                </div>
+                <div>
+                  <label for="proposalFile" class="block text-sm font-medium text-gray-700">Unggah File Proposal (PDF)</label>
+                  <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg file-upload">
+                    <div class="space-y-1 text-center">
+                      <div class="flex text-sm text-gray-600 justify-center">
+                        <label for="proposalFile" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none">
+                          <span>Unggah file</span>
+                          <input id="proposalFile" name="proposalFile" type="file" class="sr-only" accept=".pdf">
+                        </label>
+                        <p class="pl-1">atau drag and drop</p>
+                      </div>
+                      <p class="text-xs text-gray-500">PDF maksimal 10MB</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+          <button type="button" onclick="submitProposal()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+            Ajukan Proposal
+          </button>
+          <button type="button" onclick="closeProposalModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+            Batal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      feather.replace();
+
+      // Navigation active state
+      const navLinks = document.querySelectorAll('.nav-link');
+      const currentPath = window.location.pathname.split('/').pop() || 'dashboard.html';
+
+      navLinks.forEach(link => {
+        if (link.getAttribute('href') === currentPath) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+
+      // Hamburger menu
+      const navMenu = document.getElementById('nav-menu');
+      const hamburgerBtn = document.getElementById('hamburger-btn');
+      
+      hamburgerBtn.addEventListener('click', function () {
+        navMenu.classList.toggle('hidden');
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1024) {
+          navMenu.classList.remove('hidden');
+        } else {
+          navMenu.classList.add('hidden');
+        }
+      });
+    });
+
+    function redirectToIndex() {
+      window.location.href = 'index.html';
+    }
+
+    // Proposal Modal Functions
+    function openProposalModal() {
+      document.getElementById('proposalModal').classList.remove('hidden');
+    }
+
+    function closeProposalModal() {
+      document.getElementById('proposalModal').classList.add('hidden');
+    }
+
+    function submitProposal() {
+      const title = document.getElementById('proposalTitle').value;
+      if (title) {
+        alert(`Proposal "${title}" berhasil diajukan!`);
+        closeProposalModal();
+      } else {
+        alert('Judul proposal harus diisi');
+      }
+    }
+
+    function viewProposal() {
+      alert('Detail proposal akan ditampilkan di sini');
+    }
+
+    function downloadProposal() {
+      alert('File proposal akan diunduh');
+    }
+
+    function editProposal() {
+      alert('Form edit proposal akan ditampilkan');
+    }
+  </script>
+</body>
+
+</html>

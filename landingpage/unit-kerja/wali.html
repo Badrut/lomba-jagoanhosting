@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMK NEGERI 2 KARANGANYAR</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .bg-green-500 {
+            background-color: #10C350;
+        }
+
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        .mobile-menu {
+            display: none;
+        }
+
+        .mobile-menu.active {
+            display: block;
+        }
+
+        /* Custom Animations for 'Wah' Effect */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 1.5s ease-out forwards;
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 1s ease-out forwards;
+        }
+
+        /* Marquee Animation in Footer */
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        .marquee-container {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 30s linear infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div id="main-content">
+        <header class="sticky top-0 z-40 bg-white shadow-sm">
+            <div class="bg-green-500 text-white py-2">
+                <div class="container mx-auto px-4 flex justify-end items-center space-x-4 text-xs">
+                    <a href="#" class="hover:text-gray-300">Hubungi Kami</a>
+                    <a href="#" class="hover:text-gray-300">Pusat Bantuan</a>
+                    <a href="#" class="hover:text-gray-300 flex items-center space-x-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <span>Cari</span>
+                    </a>
+                </div>
+            </div>
+
+            <nav class="bg-white shadow-md">
+                <div class="container mx-auto px-4">
+                    <div class="flex items-center justify-between h-16">
+                        <!-- Logo -->
+                        <div class="flex items-center space-x-3">
+                            <img src="../../images/logo.png" alt="Logo SMK Negeri 2 Karanganyar" class="h-12 w-12">
+                            <div class="text-gray-800 hidden md:inline flex-col">
+                                <h1 class="text-lg font-extrabold text-gray-800">SMK NEGERI 2</h1>
+                                <p class="text-xs text-gray-600">KARANGANYAR</p>
+                            </div>
+                        </div>
+
+                        <!-- Menu Desktop -->
+                        <div class="hidden md:flex items-center space-x-1">
+                            <a href="../index.html"
+                                class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium">Beranda</a>
+                            <div class="dropdown relative">
+                                <button onclick="toggleDropdown(this)"
+                                    class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium flex items-center">
+                                    Profil Sekolah
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                <div
+                                    class="dropdown-menu absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg z-50 hidden">
+                                    <div class="py-1">
+                                        <a href="../profile-sekolah/sambutan-kepsek.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Sambutan
+                                            Kepala Sekolah</a>
+                                        <a href="../profile-sekolah/profile-sekolah.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Profil
+                                            Sekolah</a>
+                                        <a href="../profile-sekolah/kopetensi.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Kompetensi
+                                            Keahlian</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown relative">
+                                <button onclick="toggleDropdown(this)"
+                                    class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium flex items-center">
+                                    Unit Kerja
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                <div
+                                    class="dropdown-menu absolute left-0 mt-2 w-64 bg-white rounded-md shadow-lg z-50 hidden">
+                                    <div class="py-1">
+                                        <a href="waka-humas.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Wakasek
+                                            Humas</a>
+                                        <a href="waka-kurikulum.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Wakasek
+                                            Kurikulum</a>
+                                        <a href="waka-kesiswaan.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Waka
+                                            Kesiswaan</a>
+                                        <a href="waka-sarpras.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Waka
+                                            Sarpras</a>
+                                        <a href="bk.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Bimbingan
+                                            Konseling</a>
+                                        <a href="wali.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Wali
+                                            Kelas</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown relative">
+                                <button onclick="toggleDropdown(this)"
+                                    class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium flex items-center">
+                                    Direktori
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                <div
+                                    class="dropdown-menu absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg z-50 hidden">
+                                    <div class="py-1">
+                                        <a href="../direktori/guru.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Direktori
+                                            Guru & Staf</a>
+                                        <a href="../direktori/siswa.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Direktori
+                                            Peserta Didik</a>
+                                        <a href="../direktori/alumni.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Alumni</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown relative">
+                                <button onclick="toggleDropdown(this)"
+                                    class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium flex items-center">
+                                    Akademik
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                <div
+                                    class="dropdown-menu absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg z-50 hidden">
+                                    <div class="py-1">
+                                        <a href="../akademik/kurikulum.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Kurikulum</a>
+                                        <a href="../akademik/jadwal.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Jadwal
+                                            Pelajaran</a>
+                                        <a href="../akademik/kalender.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Kalender
+                                            Akademik</a>
+                                        <a href="../akademik/materi.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Materi
+                                            Pembelajaran</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown relative">
+                                <button onclick="toggleDropdown(this)"
+                                    class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium flex items-center">
+                                    Ekskul
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                <div
+                                    class="dropdown-menu absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg z-50 hidden">
+                                    <div class="py-1">
+                                        <a href="../eskul/osis.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">OSIS</a>
+                                        <a href="../eskul/pmr.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">PMR</a>
+                                        <a href="../eskul/pbb.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">PBB</a>
+                                        <a href="../eskul/ambalan.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">AMBALAN</a>
+                                        <a href=""
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">ROHIS</a>
+                                        <a href="../eskul/jurnal.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">
+                                            JURNALISTIK</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown relative">
+                                <button onclick="toggleDropdown(this)"
+                                    class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium flex items-center">
+                                    Informasi
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                <div
+                                    class="dropdown-menu absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg z-50 hidden">
+                                    <div class="py-1">
+                                        <a href="../info/berita.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Berita
+                                            Sekolah</a>
+                                        <a href="../info/pengumuman.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Pengumuman
+                                            Sekolah</a>
+                                        <a href="../info/agenda.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Agenda
+                                            Sekolah</a>
+                                        <a href="../info/artikel.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Artikel
+                                            Guru</a>
+                                        <a href="../info/info-spmb.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Informasi
+                                            SPMB</a>
+                                        <a href="../info/kelulusan-spmb.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Cek
+                                            Kelulusan SPMB</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dropdown relative">
+                                <button onclick="toggleDropdown(this)"
+                                    class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium flex items-center">
+                                    Media
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+                                <div
+                                    class="dropdown-menu absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg z-50 hidden">
+                                    <div class="py-1">
+                                        <a href="../media/buku.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Buku
+                                            Digital</a>
+                                        <a href="../media/galeri.html"
+                                            class="block px-4 py-2 text-gray-700 hover:bg-green-50 hover:text-green-600">Galeri
+                                            Kegiatan</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="../kontak.html"
+                                class="px-3 py-2 text-gray-600 hover:text-green-600 font-medium">Kontak</a>
+                        </div>
+
+                        <!-- Mobile Menu Button -->
+                        <div class="md:hidden">
+                            <button id="mobile-menu-button"
+                                class="text-gray-600 hover:text-green-600 focus:outline-none">
+                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h16M4 18h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Mobile Menu -->
+                    <div id="mobile-menu" class="mobile-menu hidden md:hidden bg-white shadow-lg">
+                        <div class="px-4 py-2">
+                            <a href="#"
+                                class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Beranda</a>
+                            <button id="profil-mobile-btn"
+                                class="w-full text-left px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600 flex justify-between items-center">
+                                Profil Sekolah
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="profil-mobile-dropdown" class="hidden pl-4">
+                                <a href="/profile-sekolah/sambutan-kepsek.html"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Sambutan
+                                    Kepala Sekolah</a>
+                                <a href="/profile-sekolah/profile-sekolah.html"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Profil
+                                    Sekolah</a>
+                                <a href="/profile-sekolah/kopetensi.html"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Kompetensi
+                                    Keahlian</a>
+                            </div>
+                            <button id="unitkerja-mobile-btn"
+                                class="w-full text-left px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600 flex justify-between items-center">
+                                Unit Kerja
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="unitkerja-mobile-dropdown" class="hidden pl-4">
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Wakasek
+                                    Humas</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Wakasek
+                                    Kurikulum</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Waka
+                                    Kesiswaan</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Waka
+                                    Sarpras</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Bimbingan
+                                    Konseling</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Wali
+                                    Kelas</a>
+                            </div>
+                            <button id="direktori-mobile-btn"
+                                class="w-full text-left px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600 flex justify-between items-center">
+                                Direktori
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="direktori-mobile-dropdown" class="hidden pl-4">
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Direktori
+                                    Guru & Staf</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Direktori
+                                    Peserta Didik</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Alumni</a>
+                            </div>
+                            <button id="akademik-mobile-btn"
+                                class="w-full text-left px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600 flex justify-between items-center">
+                                Akademik
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="akademik-mobile-dropdown" class="hidden pl-4">
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Kurikulum</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Jadwal
+                                    Pelajaran</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Kalender
+                                    Akademik</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Materi
+                                    Pembelajaran</a>
+                            </div>
+                            <button id="ekskul-mobile-btn"
+                                class="w-full text-left px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600 flex justify-between items-center">
+                                Ekskul
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="ekskul-mobile-dropdown" class="hidden pl-4">
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">OSIS</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">PMR</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">PBB</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">AMBALAN</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">ROHIS</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">IMAPA
+                                    JURNALISTIK</a>
+                            </div>
+                            <button id="informasi-mobile-btn"
+                                class="w-full text-left px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600 flex justify-between items-center">
+                                Informasi
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="informasi-mobile-dropdown" class="hidden pl-4">
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Berita
+                                    Sekolah</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Pengumuman
+                                    Sekolah</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Agenda
+                                    Sekolah</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Artikel
+                                    Guru</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Informasi
+                                    SPMB</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Cek
+                                    Kelulusan SPMB</a>
+                            </div>
+                            <button id="media-mobile-btn"
+                                class="w-full text-left px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600 flex justify-between items-center">
+                                Media
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div id="media-mobile-dropdown" class="hidden pl-4">
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Buku
+                                    Digital</a>
+                                <a href="#"
+                                    class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Galeri
+                                    Kegiatan</a>
+                            </div>
+                            <a href="#"
+                                class="block px-4 py-2 text-gray-600 hover:bg-green-50 hover:text-green-600">Kontak</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <!-- Breadcrumb Navigation -->
+            <div class="breadcrumb mb-6">
+                <a href="index.html">Beranda</a>
+                <span>/</span>
+                <a href="#">Unit Kerja</a>
+                <span>/</span>
+                <a href="wali-kelas.html" class="text-green-600 font-medium">Wali Kelas</a>
+            </div>
+        
+            <!-- Page Header -->
+            <div class="text-center mb-12">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Wali Kelas</h1>
+                <p class="text-gray-600 max-w-2xl mx-auto">Pendamping utama siswa dalam perkembangan akademik dan karakter
+                    selama masa belajar</p>
+                <div class="w-20 h-1 bg-green-500 mx-auto mt-4"></div>
+            </div>
+        
+            <!-- Class Guardian List -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8 p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Daftar Wali Kelas Tahun Ajaran 2023/2024</h2>
+        
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white">
+                        <thead class="bg-green-500 text-white">
+                            <tr>
+                                <th class="py-3 px-4 text-left">Kelas</th>
+                                <th class="py-3 px-4 text-left">Wali Kelas</th>
+                                <th class="py-3 px-4 text-left">Kontak</th>
+                                <th class="py-3 px-4 text-left">Ruang</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-700">
+                            <!-- Kelas 10 -->
+                            <tr class="border-b border-gray-200 bg-gray-50">
+                                <td colspan="4" class="py-2 px-4 font-bold bg-gray-100">Kelas X</td>
+                            </tr>
+                            <tr class="border-b border-gray-200">
+                                <td class="py-3 px-4">X TPM 1</td>
+                                <td class="py-3 px-4">Drs. Ahmad Fauzi</td>
+                                <td class="py-3 px-4">0812-3456-7890</td>
+                                <td class="py-3 px-4">A-12</td>
+                            </tr>
+                            <tr class="border-b border-gray-200 bg-gray-50">
+                                <td class="py-3 px-4">X TPM 2</td>
+                                <td class="py-3 px-4">Siti Aminah, S.Pd.</td>
+                                <td class="py-3 px-4">0812-3456-7891</td>
+                                <td class="py-3 px-4">A-13</td>
+                            </tr>
+                            <tr class="border-b border-gray-200">
+                                <td class="py-3 px-4">X TKJ 1</td>
+                                <td class="py-3 px-4">Bambang Setiawan, S.Kom.</td>
+                                <td class="py-3 px-4">0812-3456-7892</td>
+                                <td class="py-3 px-4">B-21</td>
+                            </tr>
+        
+                            <!-- Kelas 11 -->
+                            <tr class="border-b border-gray-200 bg-gray-100">
+                                <td colspan="4" class="py-2 px-4 font-bold">Kelas XI</td>
+                            </tr>
+                            <tr class="border-b border-gray-200 bg-gray-50">
+                                <td class="py-3 px-4">XI TPM 1</td>
+                                <td class="py-3 px-4">Rina Wijayanti, M.Pd.</td>
+                                <td class="py-3 px-4">0812-3456-7893</td>
+                                <td class="py-3 px-4">A-22</td>
+                            </tr>
+                            <tr class="border-b border-gray-200">
+                                <td class="py-3 px-4">XI TKJ 1</td>
+                                <td class="py-3 px-4">Dedi Supriyanto, S.Kom.</td>
+                                <td class="py-3 px-4">0812-3456-7894</td>
+                                <td class="py-3 px-4">B-31</td>
+                            </tr>
+                            <tr class="border-b border-gray-200 bg-gray-50">
+                                <td class="py-3 px-4">XI MM 1</td>
+                                <td class="py-3 px-4">Fitriani, S.Pd.</td>
+                                <td class="py-3 px-4">0812-3456-7895</td>
+                                <td class="py-3 px-4">C-15</td>
+                            </tr>
+        
+                            <!-- Kelas 12 -->
+                            <tr class="border-b border-gray-200 bg-gray-100">
+                                <td colspan="4" class="py-2 px-4 font-bold">Kelas XII</td>
+                            </tr>
+                            <tr class="border-b border-gray-200">
+                                <td class="py-3 px-4">XII TPM 1</td>
+                                <td class="py-3 px-4">Sugeng Riyadi, S.Pd.</td>
+                                <td class="py-3 px-4">0812-3456-7896</td>
+                                <td class="py-3 px-4">A-32</td>
+                            </tr>
+                            <tr class="border-b border-gray-200 bg-gray-50">
+                                <td class="py-3 px-4">XII TKJ 1</td>
+                                <td class="py-3 px-4">Yuni Astuti, M.Kom.</td>
+                                <td class="py-3 px-4">0812-3456-7897</td>
+                                <td class="py-3 px-4">B-41</td>
+                            </tr>
+                            <tr class="border-b border-gray-200">
+                                <td class="py-3 px-4">XII MM 1</td>
+                                <td class="py-3 px-4">Arif Budiman, S.Sn.</td>
+                                <td class="py-3 px-4">0812-3456-7898</td>
+                                <td class="py-3 px-4">C-25</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        
+            <!-- Role and Responsibilities -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8 p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Peran dan Tanggung Jawab Wali Kelas</h2>
+        
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-semibold text-lg mb-3 text-green-600">Peran Wali Kelas:</h3>
+                        <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                            <li>Orang tua kedua bagi siswa di sekolah</li>
+                            <li>Pembimbing dan motivator belajar</li>
+                            <li>Penghubung antara sekolah, siswa, dan orang tua</li>
+                            <li>Pengawas perkembangan akademik dan non-akademik siswa</li>
+                            <li>Pencatat dan pelapor kehadiran siswa</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-lg mb-3 text-green-600">Tanggung Jawab:</h3>
+                        <ul class="list-disc pl-5 space-y-2 text-gray-600">
+                            <li>Membuat program kerja wali kelas</li>
+                            <li>Mengisi dan memeriksa daftar hadir siswa</li>
+                            <li>Mengisi laporan penilaian sikap dan kepribadian</li>
+                            <li>Membina dan memotivasi siswa</li>
+                            <li>Menjalin komunikasi dengan orang tua/wali siswa</li>
+                            <li>Menyelesaikan masalah yang timbul di kelas</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        
+            <!-- Communication Channel -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Saluran Komunikasi</h2>
+        
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Channel 1 -->
+                    <div class="border border-gray-200 rounded-lg p-6 text-center hover:shadow-lg transition">
+                        <div class="text-green-500 mb-4">
+                            <i class="fas fa-calendar-alt fa-3x"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Pertemuan Rutin</h3>
+                        <p class="text-gray-600 mb-4">Setiap hari Senin pagi sebelum pelajaran dimulai</p>
+                        <p class="text-sm text-gray-500">Ruang masing-masing kelas</p>
+                    </div>
+        
+                    <!-- Channel 2 -->
+                    <div class="border border-gray-200 rounded-lg p-6 text-center hover:shadow-lg transition">
+                        <div class="text-green-500 mb-4">
+                            <i class="fas fa-comments fa-3x"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Grup WhatsApp</h3>
+                        <p class="text-gray-600 mb-4">Komunikasi harian antara wali kelas, siswa, dan orang tua</p>
+                        <a href="#" class="text-green-500 hover:text-green-700 font-medium">Gabung Grup</a>
+                    </div>
+        
+                    <!-- Channel 3 -->
+                    <div class="border border-gray-200 rounded-lg p-6 text-center hover:shadow-lg transition">
+                        <div class="text-green-500 mb-4">
+                            <i class="fas fa-envelope fa-3x"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Konsultasi Individu</h3>
+                        <p class="text-gray-600 mb-4">Bisa dilakukan via email atau janji temu</p>
+                        <a href="#" class="text-green-500 hover:text-green-700 font-medium">Buat Janji</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-green-500 text-gray-300 py-12">
+          <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+              <div>
+                <div class="flex items-center mb-4">
+                  <img src="../../images/logo.png" alt="Logo SMK Negeri 2 Karanganyar" class="h-10 w-10 mr-3">
+                  <div>
+                    <h3 class="text-xl font-bold text-white">SMK NEGERI 2</h3>
+                    <p class="text-sm text-white">KARANGANYAR</p>
+                  </div>
+                </div>
+                <p class="text-white text-sm mb-4">Sekolah unggulan berbasis teknologi dan karakter yang
+                  menghasilkan lulusan kompeten dan berdaya saing global.</p>
+                <div class="flex space-x-3 mt-4">
+                  <a href="#"
+                    class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-800 hover:bg-green-500 transition duration-300">
+                    <i class="fab fa-whatsapp text-white"></i>
+                  </a>
+                  <a href="#"
+                    class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-800 hover:bg-green-500 transition duration-300">
+                    <i class="fab fa-instagram text-white"></i>
+                  </a>
+                  <a href="#"
+                    class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-800 hover:bg-green-500 transition duration-300">
+                    <i class="fab fa-youtube text-white"></i>
+                  </a>
+                </div>
+              </div>
+        
+              <div>
+                <h4 class="text-lg font-semibold text-white mb-4">Tautan Cepat</h4>
+                <ul class="space-y-2 text-sm">
+                  <li><a href="#" class="text-white transition">Profil Sekolah</a></li>
+                  <li><a href="#" class="text-white transition">Direktori Guru</a></li>
+                  <li><a href="#" class="text-white transition">Informasi SPMB</a></li>
+                  <li><a href="#" class="text-white transition">Berita Terbaru</a></li>
+                  <li><a href="#" class="text-white transition">Hubungi Kami</a></li>
+                </ul>
+              </div>
+        
+              <div>
+                <h4 class="text-lg font-semibold text-white mb-4">Informasi Kontak</h4>
+                <div class="space-y-3 text-sm">
+                  <div class="flex items-start">
+                    <i class="fas fa-map-marker-alt text-white mt-1 mr-3"></i>
+                    <p class="text-white">Jl. Sutan Syahrir No.1, Karanganyar, Jawa Tengah</p>
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-phone-alt text-white mr-3"></i>
+                    <p class="text-white">(0271) 6498171</p>
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-envelope text-white mr-3"></i>
+                    <p class="text-white">info@smkn2kra.sch.id</p>
+                  </div>
+                </div>
+              </div>
+        
+              <div>
+                <h4 class="text-lg font-semibold text-white mb-4">Peta Lokasi</h4>
+                <div class="rounded-lg overflow-hidden shadow-lg border border-gray-700">
+                  <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3954.915017646124!2d110.93298717462058!3d-7.611116275218731!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7992e5414d4e33%3A0x6d36e7a2b0e6e658!2sSMK%20Negeri%202%20Karanganyar!5e0!3m2!1sen!2sid!4v1698226068804!5m2!1sen!2sid"
+                    width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="text-center pt-8 border-t border-gray-700">
+              <p class="text-white text-sm">© 2025 SMK Negeri 2 Karanganyar. Hak Cipta Dilindungi</p>
+              <div class="flex justify-center space-x-4 mt-2 text-sm">
+                <a href="#" class="text-white transition">Kebijakan Privasi</a>
+                <span class="text-gray-600">|</span>
+                <a href="#" class="text-white transition">Syarat & Ketentuan</a>
+              </div>
+            </div>
+          </div>
+        </footer>
+    </div>
+
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function () {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Scroll-based animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in-up');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('main section > *').forEach((el) => observer.observe(el));
+
+        function toggleDropdown(button) {
+            // Tutup semua dropdown yang lain
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                if (menu !== button.nextElementSibling) {
+                    menu.classList.add('hidden');
+                }
+            });
+
+            // Toggle dropdown yang diklik
+            const dropdownMenu = button.nextElementSibling;
+            dropdownMenu.classList.toggle('hidden');
+        }
+
+        // Tutup dropdown saat klik di luar
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                    menu.classList.add('hidden');
+                });
+            }
+        });
+
+        document.getElementById('mobile-menu-button').addEventListener('click', function () {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Mobile Dropdown Toggles
+        document.getElementById('profil-mobile-btn').addEventListener('click', function () {
+            document.getElementById('profil-mobile-dropdown').classList.toggle('hidden');
+        });
+
+        document.getElementById('unitkerja-mobile-btn').addEventListener('click', function () {
+            document.getElementById('unitkerja-mobile-dropdown').classList.toggle('hidden');
+        });
+
+        // Desktop Dropdown Hover
+    </script>
+</body>
+
+</html>

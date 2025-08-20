@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMK Student Dashboard - Manajemen Proposal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+    }
+    
+    .proposal-card {
+      transition: all 0.3s ease;
+      border-left: 4px solid;
+    }
+    
+    .proposal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .pending-card {
+      border-left-color: #f59e0b;
+    }
+    
+    .approved-card {
+      border-left-color: #10b981;
+    }
+    
+    .rejected-card {
+      border-left-color: #ef4444;
+    }
+    
+    .status-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+    }
+    
+    .pending-badge {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    
+    .approved-badge {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+    
+    .rejected-badge {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .action-btn {
+      transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-1px);
+    }
+    
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    
+    .modal-overlay.show {
+      visibility: visible;
+      opacity: 1;
+    }
+    
+    .modal-content {
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      max-width: 90%;
+      width: 500px;
+      transform: scale(0.95);
+      transition: transform 0.3s ease;
+    }
+    
+    .modal-overlay.show .modal-content {
+      transform: scale(1);
+    }
+    
+    .tab-button.active {
+      border-bottom: 2px solid #10b981;
+      color: #10b981;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100">
+  <div class="min-h-screen">
+    <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md relative z-50">
+      <div class="flex items-center space-x-6">
+        <div class="flex items-center space-x-3">
+          <img src="images/image.jpg" alt="SMK Logo" class="h-10 w-10 rounded-full">
+          <div class="hidden lg:block">
+            <label class="text-lg font-bold text-gray-800 leading-tight">SMKN 2</label>
+            <label class="text-sm text-gray-600 leading-tight block">KARANGANYAR</label>
+          </div>
+        </div>
+        <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+          </svg>
+        </button>
+        <div id="nav-menu"
+          class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+          <a href="dashboard_wakasiswa.html" id="dashboard-btn"
+            class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="home" class="w-5 h-5"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="dispen.html" id="dispen-btn"
+            class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="file-text" class="w-5 h-5"></i>
+            <span>Dispen</span>
+          </a>
+          <a href="pelanggaran_siswa.html" id="pelanggaran-btn"
+            class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="alert-triangle" class="w-5 h-5"></i>
+            <span>Pelanggaran</span>
+          </a>
+          <a href="ekstrakurikuler.html" id="ekstrakurikuler-btn"
+            class="nav-link relative flex items-center space-x-2 text-white font-semibold bg-green-500 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="users" class="w-5 h-5"></i>
+            <span>Ekstrakurikuler</span>
+          </a>
+          <a href="#" onclick="redirectToIndex()"
+            class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+            <i data-feather="log-out" class="w-5 h-5"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+      </div>
+      <div class="flex items-center space-x-6">
+        <div class="relative">
+          <button class="text-gray-400 hover:text-gray-600 relative">
+            <i data-feather="bell" class="w-6 h-6"></i>
+            <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+          </button>
+        </div>
+        <div class="flex items-center space-x-2 border-2 border-gray-300 p-1 rounded-2xl hover:border-green-500 transition-colors cursor-pointer">
+          <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Richardo" alt="Richardo"
+            class="rounded-full h-10 w-10">
+          <div>
+            <div class="text-sm font-semibold text-gray-800">Richardo</div>
+            <div class="text-xs text-gray-500">Waka Kesiswaan</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-4 md:p-8">
+      <!-- Header Section -->
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Manajemen Proposal & Surat</h1>
+          <p class="text-gray-600 mt-1">Kelola pengajuan proposal kegiatan ekstrakurikuler</p>
+        </div>
+        <div class="mt-4 md:mt-0 flex space-x-2">
+          <button id="new-proposal-btn" class="flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+            <i data-feather="plus" class="w-4 h-4 mr-2"></i>
+            Proposal Baru
+          </button>
+          <button class="flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+            <i data-feather="download" class="w-4 h-4 mr-2"></i>
+            Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Overview -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Total Proposal</p>
+              <h3 class="text-2xl font-bold text-gray-800">24</h3>
+            </div>
+            <div class="p-3 bg-blue-100 text-blue-600 rounded-full">
+              <i data-feather="file-text" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-2 text-xs text-blue-600 flex items-center">
+            <i data-feather="trending-up" class="w-3 h-3 mr-1"></i>
+            <span>+5 dari bulan lalu</span>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Disetujui</p>
+              <h3 class="text-2xl font-bold text-gray-800">15</h3>
+            </div>
+            <div class="p-3 bg-green-100 text-green-600 rounded-full">
+              <i data-feather="check-circle" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-2 text-xs text-green-600">62% approval rate</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Menunggu</p>
+              <h3 class="text-2xl font-bold text-gray-800">5</h3>
+            </div>
+            <div class="p-3 bg-yellow-100 text-yellow-600 rounded-full">
+              <i data-feather="clock" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-2 text-xs text-yellow-600">21% pending</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Ditolak</p>
+              <h3 class="text-2xl font-bold text-gray-800">4</h3>
+            </div>
+            <div class="p-3 bg-red-100 text-red-600 rounded-full">
+              <i data-feather="x-circle" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-2 text-xs text-red-600">17% rejection rate</div>
+        </div>
+      </div>
+
+      <!-- Tabs Navigation -->
+      <div class="flex border-b border-gray-200 mb-6">
+        <button id="all-tab" class="tab-button active px-4 py-2 text-sm font-medium text-gray-700">
+          Semua Proposal
+        </button>
+        <button id="pending-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+          Menunggu
+        </button>
+        <button id="approved-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+          Disetujui
+        </button>
+        <button id="rejected-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+          Ditolak
+        </button>
+      </div>
+
+      <!-- Proposal List -->
+      <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+            <i data-feather="list" class="w-5 h-5 mr-2 text-green-500"></i>
+            Daftar Proposal
+          </h2>
+          <div class="relative">
+            <input type="text" placeholder="Cari proposal..." class="pl-8 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+            <i data-feather="search" class="absolute left-3 top-2.5 text-gray-400 w-4 h-4"></i>
+          </div>
+        </div>
+        
+        <div class="space-y-4" id="proposals-list">
+          <!-- Proposal Card 1 -->
+          <div class="proposal-card pending-card bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between">
+              <div class="flex items-start space-x-4">
+                <div class="bg-yellow-100 text-yellow-800 p-3 rounded-full">
+                  <i data-feather="clock" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-gray-800">Pengajuan Dana Kegiatan Lomba Futsal</h3>
+                  <p class="text-sm text-gray-600">Ekstrakurikuler Futsal - SK/12/03/2025</p>
+                  <div class="mt-2 flex items-center space-x-2">
+                    <span class="status-badge pending-badge">Menunggu Persetujuan</span>
+                    <span class="text-xs text-gray-500">10 Agustus 2025</span>
+                    <span class="text-xs font-bold text-purple-600">Rp2.800.000</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 md:mt-0 flex space-x-2">
+                <button onclick="viewProposalDetails()" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                  <i data-feather="eye" class="w-4 h-4 mr-1"></i>
+                  Detail
+                </button>
+                <button onclick="approveProposal()" class="action-btn flex items-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-md hover:bg-green-700">
+                  <i data-feather="check" class="w-4 h-4 mr-1"></i>
+                  Setujui
+                </button>
+                <button onclick="rejectProposal()" class="action-btn flex items-center px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-md hover:bg-red-700">
+                  <i data-feather="x" class="w-4 h-4 mr-1"></i>
+                  Tolak
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Proposal Card 2 -->
+          <div class="proposal-card approved-card bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between">
+              <div class="flex items-start space-x-4">
+                <div class="bg-green-100 text-green-800 p-3 rounded-full">
+                  <i data-feather="check-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-gray-800">Pengadaan Seragam Batik Tari</h3>
+                  <p class="text-sm text-gray-600">Ekstrakurikuler Tari - SK/11/03/2025</p>
+                  <div class="mt-2 flex items-center space-x-2">
+                    <span class="status-badge approved-badge">Disetujui</span>
+                    <span class="text-xs text-gray-500">08 Agustus 2025</span>
+                    <span class="text-xs font-bold text-purple-600">Rp3.000.000</span>
+                    <span class="text-xs text-gray-500">Oleh: Richardo</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 md:mt-0 flex space-x-2">
+                <button onclick="viewProposalDetails()" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                  <i data-feather="eye" class="w-4 h-4 mr-1"></i>
+                  Detail
+                </button>
+                <button onclick="undoApproval()" class="action-btn flex items-center px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded-md hover:bg-gray-700">
+                  <i data-feather="rotate-ccw" class="w-4 h-4 mr-1"></i>
+                  Batalkan
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Proposal Card 3 -->
+          <div class="proposal-card rejected-card bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between">
+              <div class="flex items-start space-x-4">
+                <div class="bg-red-100 text-red-800 p-3 rounded-full">
+                  <i data-feather="x-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-gray-800">Permohonan Izin Kunjungan Jurnalistik</h3>
+                  <p class="text-sm text-gray-600">Ekstrakurikuler Jurnalistik - SK/10/03/2025</p>
+                  <div class="mt-2 flex items-center space-x-2">
+                    <span class="status-badge rejected-badge">Ditolak</span>
+                    <span class="text-xs text-gray-500">05 Agustus 2025</span>
+                    <span class="text-xs font-bold text-purple-600">Rp1.500.000</span>
+                    <span class="text-xs text-gray-500">Oleh: Richardo</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 md:mt-0 flex space-x-2">
+                <button onclick="viewProposalDetails()" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                  <i data-feather="eye" class="w-4 h-4 mr-1"></i>
+                  Detail
+                </button>
+                <button onclick="undoRejection()" class="action-btn flex items-center px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded-md hover:bg-gray-700">
+                  <i data-feather="rotate-ccw" class="w-4 h-4 mr-1"></i>
+                  Batalkan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="mt-6 flex justify-between items-center">
+          <div class="text-sm text-gray-500">
+            Menampilkan 1-3 dari 24 proposal
+          </div>
+          <div class="flex space-x-2">
+            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+              Sebelumnya
+            </button>
+            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-700">
+              1
+            </button>
+            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+              2
+            </button>
+            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+              3
+            </button>
+            <button class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+              Selanjutnya
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Proposal Modal -->
+  <div id="proposal-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold text-gray-800">Buat Proposal Baru</h2>
+        <button id="close-modal-btn" class="text-gray-400 hover:text-gray-500">
+          <i data-feather="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="new-proposal-form" class="space-y-4">
+        <div>
+          <label for="proposal-title" class="block text-sm font-medium text-gray-700">Judul Proposal</label>
+          <input type="text" id="proposal-title" name="proposal-title"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+            required>
+        </div>
+        <div>
+          <label for="proposal-ekskul" class="block text-sm font-medium text-gray-700">Ekstrakurikuler</label>
+          <select id="proposal-ekskul" name="proposal-ekskul"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+            required>
+            <option value="">-- Pilih Ekstrakurikuler --</option>
+            <option value="Futsal">Futsal</option>
+            <option value="Tari">Tari</option>
+            <option value="Jurnalistik">Jurnalistik</option>
+            <option value="Voli">Voli</option>
+            <option value="PMR">PMR</option>
+            <option value="Pramuka">Pramuka</option>
+            <option value="Paskibra">Paskibra</option>
+            <option value="Seni Musik">Seni Musik</option>
+          </select>
+        </div>
+        <div>
+          <label for="proposal-date" class="block text-sm font-medium text-gray-700">Tanggal Kegiatan</label>
+          <input type="date" id="proposal-date" name="proposal-date"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+            required>
+        </div>
+        <div>
+          <label for="proposal-budget" class="block text-sm font-medium text-gray-700">Anggaran (Rp)</label>
+          <input type="number" id="proposal-budget" name="proposal-budget"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+            required>
+        </div>
+        <div>
+          <label for="proposal-desc" class="block text-sm font-medium text-gray-700">Deskripsi Kegiatan</label>
+          <textarea id="proposal-desc" name="proposal-desc" rows="3"
+            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"></textarea>
+        </div>
+        <div>
+          <label for="proposal-file" class="block text-sm font-medium text-gray-700">Lampiran Proposal</label>
+          <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+            <div class="space-y-1 text-center">
+              <div class="flex text-sm text-gray-600">
+                <label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-green-600 hover:text-green-500 focus-within:outline-none">
+                  <span>Upload file</span>
+                  <input id="file-upload" name="file-upload" type="file" class="sr-only">
+                </label>
+                <p class="pl-1">atau drag & drop</p>
+              </div>
+              <p class="text-xs text-gray-500">
+                PDF, DOC, DOCX maksimal 10MB
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end space-x-2">
+          <button type="button" id="cancel-proposal-btn"
+            class="py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+            Batalkan
+          </button>
+          <button type="submit"
+            class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+            Simpan Proposal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Proposal Detail Modal -->
+  <div id="detail-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold text-gray-800">Detail Proposal</h2>
+        <button id="close-detail-btn" class="text-gray-400 hover:text-gray-500">
+          <i data-feather="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div class="bg-gray-50 p-4 rounded-lg">
+          <h3 class="font-bold text-lg text-gray-800">Pengajuan Dana Kegiatan Lomba Futsal</h3>
+          <div class="mt-2 flex items-center space-x-2">
+            <span class="status-badge pending-badge">Menunggu Persetujuan</span>
+            <span class="text-sm text-gray-500">SK/12/03/2025</span>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-sm text-gray-500">Ekstrakurikuler</p>
+            <p class="font-medium">Futsal</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Tanggal Pengajuan</p>
+            <p class="font-medium">10 Agustus 2025</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Tanggal Kegiatan</p>
+            <p class="font-medium">25 Agustus 2025</p>
+          </div>
+          <div>
+            <p class="text-sm text-gray-500">Anggaran</p>
+            <p class="font-bold text-purple-600">Rp2.800.000</p>
+          </div>
+        </div>
+        
+        <div>
+          <p class="text-sm text-gray-500">Deskripsi Kegiatan</p>
+          <p class="mt-1 text-gray-700">Pengajuan dana untuk mengikuti lomba futsal antar sekolah se-Kabupaten Karanganyar yang akan dilaksanakan pada tanggal 25 Agustus 2025. Dana akan digunakan untuk transportasi, akomodasi, dan pendaftaran lomba.</p>
+        </div>
+        
+        <div>
+          <p class="text-sm text-gray-500">Lampiran</p>
+          <div class="mt-2 flex items-center space-x-2 p-3 border border-gray-200 rounded-lg">
+            <i data-feather="file-text" class="w-5 h-5 text-gray-400"></i>
+            <span class="text-sm font-medium">Proposal_Lomba_Futsal.pdf</span>
+            <button class="ml-auto text-green-600 hover:text-green-800">
+              <i data-feather="download" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="pt-4 border-t border-gray-200">
+          <h4 class="font-semibold text-gray-800">Persetujuan</h4>
+          <div class="mt-2 space-y-2">
+            <div class="flex items-center space-x-2">
+              <div class="p-2 bg-gray-100 rounded-full">
+                <i data-feather="user" class="w-4 h-4 text-gray-500"></i>
+              </div>
+              <div>
+                <p class="text-sm font-medium">Richardo</p>
+                <p class="text-xs text-gray-500">Waka Kesiswaan</p>
+              </div>
+              <span class="ml-auto status-badge pending-badge">Menunggu</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex justify-end space-x-2 pt-4">
+          <button onclick="approveProposal()" class="flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+            <i data-feather="check" class="w-4 h-4 mr-2"></i>
+            Setujui
+          </button>
+          <button onclick="rejectProposal()" class="flex items-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+            <i data-feather="x" class="w-4 h-4 mr-2"></i>
+            Tolak
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      feather.replace();
+
+      // Modal functionality
+      const newProposalBtn = document.getElementById('new-proposal-btn');
+      const proposalModal = document.getElementById('proposal-modal');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const cancelProposalBtn = document.getElementById('cancel-proposal-btn');
+      const newProposalForm = document.getElementById('new-proposal-form');
+      
+      const detailModal = document.getElementById('detail-modal');
+      const closeDetailBtn = document.getElementById('close-detail-btn');
+
+      // Show proposal modal
+      newProposalBtn.addEventListener('click', function () {
+        proposalModal.classList.add('show');
+      });
+
+      // Close modals
+      function closeAllModals() {
+        proposalModal.classList.remove('show');
+        detailModal.classList.remove('show');
+      }
+
+      closeModalBtn.addEventListener('click', closeAllModals);
+      cancelProposalBtn.addEventListener('click', closeAllModals);
+      closeDetailBtn.addEventListener('click', closeAllModals);
+      
+      // Close when clicking outside modal
+      document.querySelectorAll('.modal-overlay').forEach(modal => {
+        modal.addEventListener('click', function (event) {
+          if (event.target === modal) {
+            closeAllModals();
+          }
+        });
+      });
+
+      // Form submission
+      newProposalForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        
+        const title = document.getElementById('proposal-title').value;
+        const ekskul = document.getElementById('proposal-ekskul').value;
+        const date = document.getElementById('proposal-date').value;
+        const budget = document.getElementById('proposal-budget').value;
+        const desc = document.getElementById('proposal-desc').value;
+
+        if (title && ekskul && date && budget) {
+          alert(`Proposal baru berhasil dibuat:\n\nJudul: ${title}\nEkstrakurikuler: ${ekskul}\nAnggaran: Rp${budget}`);
+          newProposalForm.reset();
+          closeAllModals();
+        } else {
+          alert('Mohon lengkapi semua data yang diperlukan!');
+        }
+      });
+
+      // Tab functionality
+      const tabs = document.querySelectorAll('.tab-button');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active', 'text-green-600'));
+          tab.classList.add('active', 'text-green-600');
+          // Here you would filter the proposals list based on the selected tab
+        });
+      });
+
+      // Navigation active state
+      const navLinks = document.querySelectorAll('#nav-menu a');
+      const currentPath = window.location.pathname.split('/').pop() || 'dashboard_wakasiswa.html';
+
+      navLinks.forEach(link => {
+        if (link.getAttribute('href') === currentPath) {
+          link.classList.add('text-white', 'font-semibold', 'bg-green-500');
+          link.classList.remove('text-gray-500', 'hover:bg-green-500', 'hover:text-white');
+        }
+      });
+
+      // Hamburger menu
+      const navMenu = document.getElementById('nav-menu');
+      const hamburgerBtn = document.getElementById('hamburger-btn');
+      hamburgerBtn.addEventListener('click', function () {
+        navMenu.classList.toggle('hidden');
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1024) {
+          navMenu.classList.remove('hidden');
+        } else {
+          navMenu.classList.add('hidden');
+        }
+      });
+    });
+
+    function redirectToIndex() {
+      window.location.href = 'index.html';
+    }
+
+    function viewProposalDetails() {
+      document.getElementById('detail-modal').classList.add('show');
+    }
+
+    function approveProposal() {
+      if (confirm('Anda yakin ingin menyetujui proposal ini?')) {
+        alert('Proposal berhasil disetujui!');
+        document.getElementById('detail-modal').classList.remove('show');
+      }
+    }
+
+    function rejectProposal() {
+      if (confirm('Anda yakin ingin menolak proposal ini?')) {
+        alert('Proposal berhasil ditolak!');
+        document.getElementById('detail-modal').classList.remove('show');
+      }
+    }
+
+    function undoApproval() {
+      if (confirm('Anda yakin ingin membatalkan persetujuan proposal ini?')) {
+        alert('Status proposal dikembalikan ke menunggu persetujuan!');
+      }
+    }
+
+    function undoRejection() {
+      if (confirm('Anda yakin ingin membatalkan penolakan proposal ini?')) {
+        alert('Status proposal dikembalikan ke menunggu persetujuan!');
+      }
+    }
+  </script>
+</body>
+
+</html>

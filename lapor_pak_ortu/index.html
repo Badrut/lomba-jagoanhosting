@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Orang Tua</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .complaint-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .dropdown-enter {
+            animation: dropdownEnter 0.2s ease-out forwards;
+        }
+        
+        .dropdown-exit {
+            animation: dropdownExit 0.15s ease-in forwards;
+        }
+        
+        @keyframes dropdownEnter {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes dropdownExit {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="container mx-auto px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <img src="smk.png" alt="Logo" width="50px" height="50px">
+
+                <div class="hidden md:flex items-center space-x-6 text-gray-600">
+                    <a href="#"
+                        class="inline-flex items-center space-x-2 px-4 py-2 bg-green-500 text-white rounded-xl font-medium transition-colors duration-200">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="lihat-laporan.html"
+                        class="inline-flex items-center space-x-2 font-medium hover:text-green-600 transition-colors duration-200">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="relative flex items-center space-x-4">
+                <button class="relative text-gray-500 hover:text-green-600 transition-colors duration-200">
+                    <i class="fas fa-bell h-6 w-6"></i>
+                    <span
+                        class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">1</span>
+                </button>
+                <button id="profile-dropdown-btn"
+                    class="flex items-center space-x-2 cursor-pointer border-2 border-gray-200 p-1 rounded-2xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500 transition-colors duration-200">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Budi" alt="Budi Hartono"
+                        class="rounded-xl h-10 w-10">
+                    <div class="hidden md:block text-left mr-2">
+                        <div class="text-sm font-semibold text-gray-800">Budi Hartono</div>
+                        <div class="text-xs text-gray-500">Wali dari Ahmad Budi</div>
+                    </div>
+                    <i id="dropdown-arrow" class="fas fa-chevron-down text-gray-500 transition-transform duration-200"></i>
+                </button>
+                <div id="profile-dropdown-menu"
+                    class="hidden absolute right-0 top-full mt-2 w-56 rounded-xl shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50 py-1 overflow-hidden">
+                    <a href="#"
+                        class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200">
+                        <i class="fas fa-user-circle mr-2 text-gray-500"></i> Profil Saya
+                    </a>
+                    <div class="border-t border-gray-100"></div>
+                    <a href="../lapor_pak_bk/login.html"
+                        class="block px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors duration-200">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Keluar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 md:px-8 py-8 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <div class="lg:col-span-2 space-y-8">
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between">
+                        <div class="mb-4 md:mb-0">
+                            <h2 class="text-2xl font-bold text-gray-800">Halo, Budi Hartono! 👋</h2>
+                            <p class="text-sm text-gray-600 mt-1">Selamat datang, Anda adalah wali dari Ahmad Budi
+                                (11-IPA).</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <button id="open-modal-btn"
+                                class="inline-flex items-center px-6 py-3 border border-transparent text-sm md:text-base font-medium rounded-2xl shadow-sm text-white bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 transition-all duration-200">
+                                <i class="fas fa-plus h-5 w-5 mr-2"></i>
+                                Ajukan Pengaduan Baru
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Status Pengaduan Saya</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="flex flex-col items-center justify-center text-center p-4 rounded-2xl bg-orange-50 border border-orange-100">
+                            <span class="text-2xl font-bold text-orange-500">1</span>
+                            <p class="text-sm text-gray-500 mt-1">Dalam Proses</p>
+                        </div>
+                        <div class="flex flex-col items-center justify-center text-center p-4 rounded-2xl bg-green-50 border border-green-100">
+                            <span class="text-2xl font-bold text-green-500">3</span>
+                            <p class="text-sm text-gray-500 mt-1">Selesai</p>
+                        </div>
+                        <div class="flex flex-col items-center justify-center text-center p-4 rounded-2xl bg-red-50 border border-red-100">
+                            <span class="text-2xl font-bold text-red-500">0</span>
+                            <p class="text-sm text-gray-500 mt-1">Ditolak</p>
+                        </div>
+                        <div class="flex flex-col items-center justify-center text-center p-4 rounded-2xl bg-gray-50 border border-gray-200">
+                            <span class="text-2xl font-bold text-gray-600">4</span>
+                            <p class="text-sm text-gray-500 mt-1">Total</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Pengaduan Terbaru</h3>
+                        <a href="#" class="text-sm text-green-600 hover:text-green-800 font-medium">Lihat Semua</a>
+                    </div>
+                    <div class="space-y-4">
+                        <div
+                            class="complaint-card bg-white p-5 rounded-2xl border border-gray-200 flex items-start space-x-4 hover:border-green-300 transition-all duration-200 cursor-pointer">
+                            <div class="flex-shrink-0 mt-1">
+                                <div class="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
+                                    <i class="fas fa-exclamation-circle text-orange-500"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-base font-semibold text-gray-800 truncate">Fasilitas Laboratorium Kurang Memadai
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1">Diajukan pada 12 Mei 2023</p>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                        Dalam Proses
+                                    </span>
+                                    <span class="text-xs text-gray-500">#234567</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="complaint-card bg-white p-5 rounded-2xl border border-gray-200 flex items-start space-x-4 hover:border-green-300 transition-all duration-200 cursor-pointer">
+                            <div class="flex-shrink-0 mt-1">
+                                <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-base font-semibold text-gray-800 truncate">Masalah Biaya Ekstrakurikuler</p>
+                                <p class="text-xs text-gray-500 mt-1">Diajukan pada 5 Mei 2023</p>
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Selesai
+                                    </span>
+                                    <span class="text-xs text-gray-500">#234566</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1 space-y-8">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Informasi Penting</h3>
+                    <div class="space-y-4">
+                        <a href="#"
+                            class="block bg-gray-50 p-4 rounded-2xl border border-gray-200 hover:border-green-300 hover:bg-gray-100 transition-all duration-200">
+                            <div class="flex items-start space-x-3">
+                                <div class="flex-shrink-0 mt-0.5">
+                                    <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                        <i class="fas fa-phone-alt text-blue-500 text-sm"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-800">Hubungi Wali Kelas</p>
+                                    <p class="text-xs text-gray-500 mt-1">Dapatkan informasi kontak wali kelas Ahmad Budi.</p>
+                                </div>
+                            </div>
+                            <span
+                                class="mt-2 text-xs text-green-600 hover:text-green-800 font-medium inline-flex items-center">
+                                Lihat Kontak <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                            </span>
+                        </a>
+                        <a href="#"
+                            class="block bg-gray-50 p-4 rounded-2xl border border-gray-200 hover:border-green-300 hover:bg-gray-100 transition-all duration-200">
+                            <div class="flex items-start space-x-3">
+                                <div class="flex-shrink-0 mt-0.5">
+                                    <div class="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
+                                        <i class="fas fa-file-alt text-purple-500 text-sm"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-800">Kebijakan Sekolah</p>
+                                    <p class="text-xs text-gray-500 mt-1">Baca panduan tentang kebijakan dan prosedur sekolah.
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="mt-2 text-xs text-green-600 hover:text-green-800 font-medium inline-flex items-center">
+                                Baca selengkapnya <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                            <i class="fas fa-list-ol text-green-500"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Panduan Pengaduan</h3>
+                    </div>
+                    <ol class="space-y-4 list-none p-0">
+                        <li class="bg-gray-50 p-4 rounded-2xl border border-gray-200 flex items-start space-x-4">
+                            <div class="flex-shrink-0 mt-0.5">
+                                <div class="h-7 w-7 rounded-full bg-green-100 flex items-center justify-center">
+                                    <span class="text-sm font-bold text-green-600">1</span>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">Ajukan Masalah</p>
+                                <p class="text-xs text-gray-500 mt-1">Gunakan tombol "Ajukan Pengaduan Baru".</p>
+                            </div>
+                        </li>
+                        <li class="bg-gray-50 p-4 rounded-2xl border border-gray-200 flex items-start space-x-4">
+                            <div class="flex-shrink-0 mt-0.5">
+                                <div class="h-7 w-7 rounded-full bg-green-100 flex items-center justify-center">
+                                    <span class="text-sm font-bold text-green-600">2</span>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">Pantau Status</p>
+                                <p class="text-xs text-gray-500 mt-1">Cek di bagian "Status Pengaduan Saya".</p>
+                            </div>
+                        </li>
+                        <li class="bg-gray-50 p-4 rounded-2xl border border-gray-200 flex items-start space-x-4">
+                            <div class="flex-shrink-0 mt-0.5">
+                                <div class="h-7 w-7 rounded-full bg-green-100 flex items-center justify-center">
+                                    <span class="text-sm font-bold text-green-600">3</span>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">Tunggu Tanggapan Sekolah</p>
+                                <p class="text-xs text-gray-500 mt-1">Anda akan menerima pemberitahuan ketika pihak
+                                    sekolah merespons.</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="new-complaint-modal"
+        class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50 flex items-center justify-center">
+        <div class="relative w-11/12 md:w-[500px] p-6 shadow-xl rounded-xl bg-white space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-800">Formulir Pengaduan Baru</h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times h-6 w-6"></i>
+                </button>
+            </div>
+
+            <form class="space-y-4">
+                <p class="text-sm text-gray-600">Silakan isi formulir di bawah ini untuk mengajukan pengaduan terkait
+                    anak Anda.</p>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Informasi Pelapor</label>
+                    <input type="text" placeholder="Nama Lengkap Orang Tua/Wali"
+                        class="block w-full rounded-xl border border-gray-300 p-3 placeholder-gray-400 text-gray-700 focus:ring-green-500 focus:border-green-500">
+                    <input type="text" placeholder="Hubungan dengan Siswa (contoh: Orang Tua)"
+                        class="block w-full rounded-xl border border-gray-300 p-3 placeholder-gray-400 text-gray-700 focus:ring-green-500 focus:border-green-500">
+                    <input type="email" placeholder="Email atau Nomor Telepon"
+                        class="block w-full rounded-xl border border-gray-300 p-3 placeholder-gray-400 text-gray-700 focus:ring-green-500 focus:border-green-500">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Informasi Siswa</label>
+                    <input type="text" placeholder="Nama Lengkap Siswa"
+                        class="block w-full rounded-xl border border-gray-300 p-3 placeholder-gray-400 text-gray-700 focus:ring-green-500 focus:border-green-500">
+                    <input type="text" placeholder="Kelas Siswa (contoh: 11-IPA)"
+                        class="block w-full rounded-xl border border-gray-300 p-3 placeholder-gray-400 text-gray-700 focus:ring-green-500 focus:border-green-500">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Detail Pengaduan</label>
+                    <input type="text" id="title" placeholder="Judul Pengaduan"
+                        class="block w-full rounded-xl border border-gray-300 p-3 placeholder-gray-400 text-gray-700 focus:ring-green-500 focus:border-green-500">
+                    <select id="category"
+                        class="block w-full rounded-xl border border-gray-300 p-3 text-gray-700 focus:ring-green-500 focus:border-green-500">
+                        <option value="">Pilih Kategori</option>
+                        <option value="akademik">Akademik</option>
+                        <option value="non-akademik">Non-Akademik</option>
+                        <option value="fasilitas">Fasilitas</option>
+                        <option value="guru">Guru/Staf</option>
+                        <option value="lain-lain">Lain-lain</option>
+                    </select>
+                    <textarea id="description" rows="4" placeholder="Deskripsi lengkap pengaduan"
+                        class="block w-full rounded-xl border border-gray-300 p-3 placeholder-gray-400 text-gray-700 focus:ring-green-500 focus:border-green-500"></textarea>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="anonymous"
+                        class="rounded border-gray-300 text-green-600 shadow-sm focus:ring-green-500">
+                    <label for="anonymous" class="text-sm font-medium text-gray-700">Laporkan Secara Anonim</label>
+                </div>
+            </form>
+
+            <div class="flex justify-end items-center pt-4">
+                <button type="submit"
+                    class="px-6 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-200 font-semibold shadow-sm">Kirim
+                    Pengaduan</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Enhanced Dropdown Functionality
+        const dropdownButton = document.getElementById('profile-dropdown-btn');
+        const dropdownMenu = document.getElementById('profile-dropdown-menu');
+        const dropdownArrow = document.getElementById('dropdown-arrow');
+
+        dropdownButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            if (dropdownMenu.classList.contains('hidden')) {
+                // Show dropdown with animation
+                dropdownMenu.classList.remove('hidden');
+                dropdownMenu.classList.add('dropdown-enter');
+                dropdownArrow.classList.add('rotate-180');
+                
+                // Remove animation class after it completes
+                setTimeout(() => {
+                    dropdownMenu.classList.remove('dropdown-enter');
+                }, 200);
+            } else {
+                // Hide dropdown with animation
+                dropdownMenu.classList.add('dropdown-exit');
+                dropdownArrow.classList.remove('rotate-180');
+                
+                // Remove dropdown after animation completes
+                setTimeout(() => {
+                    dropdownMenu.classList.add('hidden');
+                    dropdownMenu.classList.remove('dropdown-exit');
+                }, 150);
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!dropdownButton.contains(e.target)) {
+                if (!dropdownMenu.classList.contains('hidden')) {
+                    dropdownMenu.classList.add('dropdown-exit');
+                    dropdownArrow.classList.remove('rotate-180');
+                    
+                    setTimeout(() => {
+                        dropdownMenu.classList.add('hidden');
+                        dropdownMenu.classList.remove('dropdown-exit');
+                    }, 150);
+                }
+            }
+        });
+
+        // Modal Functionality
+        const openModalBtn = document.getElementById('open-modal-btn');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modal = document.getElementById('new-complaint-modal');
+
+        // Open modal
+        openModalBtn.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Close modal
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        });
+
+        // Close modal when clicking outside the modal box
+        modal.addEventListener('click', (e) => {
+            if (e.target.id === 'new-complaint-modal') {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Waka Sarpras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .5;
+            }
+        }
+        .animate-pulse-slow {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .profile-dropdown {
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+        }
+        
+        .profile-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+    <div class="min-h-screen">
+        <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md">
+            <div class="flex items-center space-x-6">
+                <img src="smk.png" alt="Logo" class="w-10 h-10 rounded-full" />
+
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                    <span id="active-indicator"
+                        class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+                    <a href="index.html" id="dashboard-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="home" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="inventaris.html" id="inventaris-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="package" class="w-5 h-5"></i>
+                        <span>Inventaris</span>
+                    </a>
+                    <a href="pemeliharaan.html" id="pemeliharaan-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="tool" class="w-5 h-5"></i>
+                        <span>Pemeliharaan</span>
+                    </a>
+                    <a href="permintaan.html" id="permintaan-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="clipboard" class="w-5 h-5"></i>
+                        <span>Permintaan</span>
+                    </a>
+                    <a href="laporan.html" id="laporan-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <div class="relative cursor-pointer">
+                    <svg class="h-6 w-6 text-gray-400 hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div class="relative">
+                    <div id="profile-trigger"
+                        class="flex items-center space-x-2 cursor-pointer border-2 border-gray-300 p-1 rounded-2xl hover:border-gray-400 transition-colors">
+                        <img src="https://placehold.co/40x40/dcfce7/16a34a?text=W" class="w-10 h-10 rounded-full"
+                            alt="User Avatar" />
+                        <div>
+                            <div class="text-sm font-semibold text-gray-800">Waka Sarpras</div>
+                            <div class="text-xs text-gray-500">Staff</div>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    
+                    <div id="profile-dropdown" class="profile-dropdown absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-50 py-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2">
+                            <i data-feather="user" class="w-4 h-4"></i>
+                            <span>Profil Saya</span>
+                        </a>
+                        <div class="border-t border-gray-200 my-1"></div>
+                        <a href="../lapor_pak_bk/login.html" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center space-x-2">
+                            <i data-feather="log-out" class="w-4 h-4"></i>
+                            <span>Keluar</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-4 md:p-8 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-semibold">Dashboard Waka Sarpras</h2>
+                    <p class="text-gray-500 text-sm mt-1">
+                        Sistem manajemen sarana dan prasarana sekolah -
+                        <span id="current-date" class="font-medium text-green-600"></span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Total Inventaris</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">1,250 Unit</h3>
+                            <p class="text-xs text-green-500 mt-1">+5% dari bulan lalu</p>
+                        </div>
+                        <div class="p-3 bg-blue-100 rounded-full text-blue-500">
+                            <i data-feather="package" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Jumlah Ruangan</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">50 Ruangan</h3>
+                            <p class="text-xs text-gray-500 mt-1">Termasuk lab & perpustakaan</p>
+                        </div>
+                        <div class="p-3 bg-purple-100 rounded-full text-purple-500">
+                            <i data-feather="map-pin" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Permintaan Baru</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">3 Permintaan</h3>
+                            <p class="text-xs text-red-500 mt-1">Belum diproses</p>
+                        </div>
+                        <div class="p-3 bg-red-100 rounded-full text-red-500 animate-pulse-slow">
+                            <i data-feather="clipboard" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Sedang Perbaikan</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">5 Item</h3>
+                            <p class="text-xs text-yellow-500 mt-1">2 prioritas tinggi</p>
+                        </div>
+                        <div class="p-3 bg-yellow-100 rounded-full text-yellow-500">
+                            <i data-feather="tool" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Status Inventaris Ruangan</h3>
+                        <div class="flex space-x-2">
+                            <button class="text-xs px-3 py-1 bg-gray-100 rounded-lg hover:bg-gray-200">Minggu ini</button>
+                            <button class="text-xs px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600">Bulan ini</button>
+                            <button class="text-xs px-3 py-1 bg-gray-100 rounded-lg hover:bg-gray-200">Tahun ini</button>
+                        </div>
+                    </div>
+                    <div class="relative h-[300px]">
+                        <canvas id="inventarisChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1 bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Permintaan Perbaikan</h3>
+                        <a href="permintaan.html" class="text-sm text-green-500 hover:underline">Lihat semua</a>
+                    </div>
+                    <ul id="permintaan-list" class="space-y-4">
+                        <!-- Items will be populated by JavaScript -->
+                    </ul>
+                    <div class="mt-4 text-center">
+                        <a href="permintaan.html" class="text-sm text-gray-500 hover:text-gray-700 flex items-center justify-center space-x-1">
+                            <span>Lihat lebih banyak</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                <div class="lg:col-span-2 bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Jadwal Pemeliharaan Mendatang</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50 text-gray-800 text-sm md:text-base">
+                                <tr>
+                                    <th class="py-3 px-4 text-left font-semibold">No.</th>
+                                    <th class="py-3 px-4 text-left font-semibold">Aset</th>
+                                    <th class="py-3 px-4 text-left font-semibold">Ruangan</th>
+                                    <th class="py-3 px-4 text-left font-semibold">Tanggal</th>
+                                    <th class="py-3 px-4 text-left font-semibold">Status</th>
+                                    <th class="py-3 px-4 text-left font-semibold">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jadwal-pemeliharaan" class="divide-y divide-gray-200 text-sm md:text-base text-gray-800">
+                                <!-- Items will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="text-sm text-gray-500">Menampilkan 4 dari 12 jadwal</div>
+                        <button class="text-sm text-green-500 hover:underline flex items-center space-x-1">
+                            <span>Lihat kalender lengkap</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="lg:col-span-1 bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Inventaris Populer</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                            <div class="p-2 bg-blue-100 rounded-lg text-blue-500">
+                                <i data-feather="monitor" class="w-5 h-5"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium">Proyektor</p>
+                                <p class="text-sm text-gray-500">25 unit tersedia</p>
+                            </div>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Sering dipinjam</span>
+                        </div>
+                        <div class="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                            <div class="p-2 bg-purple-100 rounded-lg text-purple-500">
+                                <i data-feather="printer" class="w-5 h-5"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium">Printer</p>
+                                <p class="text-sm text-gray-500">18 unit tersedia</p>
+                            </div>
+                            <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Perlu perawatan</span>
+                        </div>
+                        <div class="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                            <div class="p-2 bg-green-100 rounded-lg text-green-500">
+                                <i data-feather="cpu" class="w-5 h-5"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium">Komputer</p>
+                                <p class="text-sm text-gray-500">120 unit tersedia</p>
+                            </div>
+                            <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Stok cukup</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="inventaris.html" class="text-sm text-gray-500 hover:text-gray-700 flex items-center justify-center space-x-1">
+                            <span>Lihat inventaris lengkap</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Navbar logic
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const currentPage = 'index.html'; // Adjust this for Waka Sarpras
+
+            // Profile dropdown logic
+            const profileTrigger = document.getElementById('profile-trigger');
+            const profileDropdown = document.getElementById('profile-dropdown');
+            
+            function toggleProfileDropdown() {
+                profileDropdown.classList.toggle('show');
+            }
+            
+            profileTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleProfileDropdown();
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!profileDropdown.contains(e.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+
+            function moveIndicator(targetElement) {
+                if (!targetElement) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+                const newLeft = targetRect.left - menuRect.left;
+                const newWidth = targetRect.width;
+                activeIndicator.style.left = newLeft + 'px';
+                activeIndicator.style.width = newWidth + 'px';
+            }
+
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white', 'font-semibold', 'bg-green-500');
+                    link.classList.add('text-gray-500', 'hover:text-gray-900');
+                });
+                if (targetElement) {
+                    targetElement.classList.add('text-white', 'font-semibold', 'bg-green-500');
+                    targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+                }
+            }
+
+            const initialActiveButton = document.querySelector(`a[href="${currentPage}"]`);
+            if (initialActiveButton) {
+                if (window.innerWidth >= 1024) {
+                    moveIndicator(initialActiveButton);
+                }
+                setActive(initialActiveButton);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (event) {
+                    if (window.innerWidth >= 1024) {
+                        moveIndicator(this);
+                        setActive(this);
+                    }
+                    navMenu.classList.add('hidden');
+                });
+            });
+
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActiveButton = document.querySelector(`a[href="${currentPage}"]`);
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+
+            feather.replace();
+
+            // Set current date
+            const currentDateElement = document.getElementById('current-date');
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDateElement.textContent = today.toLocaleDateString('id-ID', options);
+
+            // Chart logic
+            const ctx = document.getElementById('inventarisChart');
+            let myChart = null;
+
+            function createOrUpdateChart() {
+                if (myChart) {
+                    myChart.destroy();
+                }
+
+                if (ctx) {
+                    myChart = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Baik', 'Perbaikan', 'Rusak'],
+                            datasets: [{
+                                label: 'Status Inventaris',
+                                data: [1100, 50, 100],
+                                backgroundColor: ['#4ade80', '#facc15', '#f87171'],
+                                borderWidth: 0,
+                                hoverOffset: 10
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '70%',
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        boxWidth: 12,
+                                        padding: 20,
+                                        usePointStyle: true,
+                                        pointStyle: 'circle'
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const label = context.label || '';
+                                            const value = context.raw || 0;
+                                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                            const percentage = Math.round((value / total) * 100);
+                                            return `${label}: ${value} (${percentage}%)`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            createOrUpdateChart();
+            window.addEventListener('resize', createOrUpdateChart);
+
+            // Dummy data for requests and maintenance schedule
+            const requests = [
+                { item: 'Proyektor', location: 'Ruang 12 IPA 2', status: 'Baru', time: '10 menit lalu' },
+                { item: 'AC', location: 'Ruang Guru', status: 'Diproses', time: '1 jam lalu' },
+                { item: 'Meja', location: 'Ruang 10 IPS 1', status: 'Baru', time: '2 jam lalu' },
+            ];
+
+            const maintenanceSchedule = [
+                { item: 'Jaringan Internet', location: 'Seluruh Gedung', date: '15/08/2025', status: 'Terjadwal', priority: 'Tinggi' },
+                { item: 'CCTV', location: 'Koridor Utama', date: '20/08/2025', status: 'Terjadwal', priority: 'Sedang' },
+                { item: 'Lampu Kelas', location: 'Ruang 11 IPA 1', date: '22/08/2025', status: 'Terjadwal', priority: 'Rendah' },
+                { item: 'Kebersihan', location: 'Lapangan', date: '25/08/2025', status: 'Terjadwal', priority: 'Sedang' },
+            ];
+
+            // Render Requests List
+            const permintaanList = document.getElementById('permintaan-list');
+            permintaanList.innerHTML = requests.map(item => {
+                const statusColor = item.status === 'Baru' ? 'bg-red-500' : 'bg-yellow-500';
+                return `
+                    <li class="flex items-start space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                        <div class="p-2 bg-gray-100 rounded-lg text-gray-500">
+                            <i data-feather="${item.status === 'Baru' ? 'alert-circle' : 'clock'}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-800">${item.item}</p>
+                            <p class="text-sm text-gray-500 mt-1">${item.location}</p>
+                            <p class="text-xs text-gray-400 mt-1">${item.time}</p>
+                        </div>
+                        <span class="text-xs text-white px-2 py-1 rounded-full ${statusColor}">${item.status}</span>
+                    </li>
+                `;
+            }).join('');
+
+            // Render Maintenance Schedule Table
+            const jadwalPemeliharaan = document.getElementById('jadwal-pemeliharaan');
+            jadwalPemeliharaan.innerHTML = maintenanceSchedule.map((item, index) => {
+                const priorityColor = item.priority === 'Tinggi' ? 'bg-red-100 text-red-800' : 
+                                      item.priority === 'Sedang' ? 'bg-yellow-100 text-yellow-800' : 
+                                      'bg-blue-100 text-blue-800';
+                return `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="py-3 px-4 whitespace-nowrap">${index + 1}</td>
+                        <td class="py-3 px-4 whitespace-nowrap font-medium">${item.item}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">${item.location}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">${item.date}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="text-xs px-2 py-1 rounded-full ${priorityColor}">${item.priority}</span>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i data-feather="more-vertical" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            // Re-run feather.replace() to update new icons
+            setTimeout(() => feather.replace(), 100);
+        });
+    </script>
+</body>
+
+</html>

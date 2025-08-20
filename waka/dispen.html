@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMK Student Dashboard - Dispensasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        
+        .dispen-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .dispen-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pending-card {
+            border-left-color: #f59e0b;
+        }
+        
+        .approved-card {
+            border-left-color: #10b981;
+        }
+        
+        .rejected-card {
+            border-left-color: #ef4444;
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+        }
+        
+        .pending-badge {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .approved-badge {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .rejected-badge {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div class="min-h-screen">
+        <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md relative z-50">
+            <div class="flex items-center space-x-6">
+                <div class="flex items-center space-x-3">
+                    <img src="images/image.jpg" alt="SMK Logo" class="h-10 w-10 rounded-full">
+                    <div class="hidden lg:block">
+                        <label class="text-lg font-bold text-gray-800 leading-tight">SMKN 2</label>
+                        <label class="text-sm text-gray-600 leading-tight block">KARANGANYAR</label>
+                    </div>
+                </div>
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                    <a href="dashboard_wakasiswa.html" id="dashboard-btn"
+                        class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="home" class="w-5 h-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="dispen.html" id="dispen-btn"
+                        class="nav-link relative flex items-center space-x-2 text-white font-semibold bg-green-500 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="file-text" class="w-5 h-5"></i>
+                        <span>Dispen</span>
+                    </a>
+                    <a href="pelanggaran_siswa.html" id="pelanggaran-btn"
+                        class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="alert-triangle" class="w-5 h-5"></i>
+                        <span>Pelanggaran</span>
+                    </a>
+                    <a href="ekstrakurikuler.html" id="ekstrakurikuler-btn"
+                        class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="users" class="w-5 h-5"></i>
+                        <span>Ekstrakurikuler</span>
+                    </a>
+                    <a href="#" onclick="redirectToIndex()"
+                        class="nav-link relative flex items-center space-x-2 text-gray-500 hover:bg-green-500 hover:text-white transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <i data-feather="log-out" class="w-5 h-5"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-6">
+                <div class="relative">
+                    <button class="text-gray-400 hover:text-gray-600 relative">
+                        <i data-feather="bell" class="w-6 h-6"></i>
+                        <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2 border-2 border-gray-300 p-1 rounded-2xl hover:border-green-500 transition-colors cursor-pointer">
+                    <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Richardo" alt="Richardo"
+                        class="rounded-full h-10 w-10">
+                    <div>
+                        <div class="text-sm font-semibold text-gray-800">Richardo</div>
+                        <div class="text-xs text-gray-500">Waka Kesiswaan</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-4 md:p-8">
+            <!-- Header Section -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Dispensasi Siswa</h1>
+                    <p class="text-gray-600 mt-1">Kelola pengajuan dispensasi siswa</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex space-x-2">
+                    <button class="flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                        <i data-feather="download" class="w-4 h-4 mr-2"></i>
+                        Export Data
+                    </button>
+                    <button class="flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i data-feather="filter" class="w-4 h-4 mr-2"></i>
+                        Filter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Total Pengajuan</p>
+                            <h3 class="text-2xl font-bold text-gray-800">24</h3>
+                        </div>
+                        <div class="p-3 bg-blue-100 text-blue-600 rounded-full">
+                            <i data-feather="file-text" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-xs text-blue-600 flex items-center">
+                        <i data-feather="trending-up" class="w-3 h-3 mr-1"></i>
+                        <span>+5 dari minggu lalu</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Disetujui</p>
+                            <h3 class="text-2xl font-bold text-gray-800">18</h3>
+                        </div>
+                        <div class="p-3 bg-green-100 text-green-600 rounded-full">
+                            <i data-feather="check-circle" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-xs text-green-600 flex items-center">
+                        <i data-feather="trending-up" class="w-3 h-3 mr-1"></i>
+                        <span>75% approval rate</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500">Ditolak</p>
+                            <h3 class="text-2xl font-bold text-gray-800">6</h3>
+                        </div>
+                        <div class="p-3 bg-red-100 text-red-600 rounded-full">
+                            <i data-feather="x-circle" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-xs text-red-600 flex items-center">
+                        <i data-feather="trending-down" class="w-3 h-3 mr-1"></i>
+                        <span>25% rejection rate</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-gray-200 mb-6">
+                <button id="pending-tab" class="tab-button active px-4 py-2 text-sm font-medium text-gray-700 border-b-2 border-green-500">
+                    Menunggu Persetujuan
+                </button>
+                <button id="approved-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                    Disetujui
+                </button>
+                <button id="rejected-tab" class="tab-button px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700">
+                    Ditolak
+                </button>
+            </div>
+
+            <!-- Pending Dispen Section -->
+            <div id="pending-section" class="tab-content">
+                <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm overflow-x-auto mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                            <i data-feather="clock" class="w-5 h-5 mr-2 text-yellow-500"></i>
+                            Pengajuan Baru
+                        </h2>
+                        <div class="relative">
+                            <input type="text" placeholder="Cari dispensasi..." class="pl-8 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <i data-feather="search" class="absolute left-3 top-2.5 text-gray-400 w-4 h-4"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Dispen Card 1 -->
+                        <div class="dispen-card pending-card bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                                <div class="flex items-start space-x-4">
+                                    <div class="bg-yellow-100 text-yellow-800 p-3 rounded-full">
+                                        <i data-feather="clock" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-800">Bayu Ardi</h3>
+                                        <p class="text-sm text-gray-600">XII RPL B - Mengikuti Lomba Coding</p>
+                                        <div class="mt-2 flex items-center space-x-2">
+                                            <span class="status-badge pending-badge">Menunggu</span>
+                                            <span class="text-xs text-gray-500">10 Agustus 2025</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 md:mt-0 flex space-x-2">
+                                    <button onclick="viewLetter('Bayu Ardi')" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                                        <i data-feather="file-text" class="w-4 h-4 mr-1"></i>
+                                        Lihat Surat
+                                    </button>
+                                    <button onclick="handleAction('terima', this)" class="action-btn flex items-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-md hover:bg-green-700">
+                                        <i data-feather="check" class="w-4 h-4 mr-1"></i>
+                                        Terima
+                                    </button>
+                                    <button onclick="handleAction('tolak', this)" class="action-btn flex items-center px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-md hover:bg-red-700">
+                                        <i data-feather="x" class="w-4 h-4 mr-1"></i>
+                                        Tolak
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Dispen Card 2 -->
+                        <div class="dispen-card pending-card bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                                <div class="flex items-start space-x-4">
+                                    <div class="bg-yellow-100 text-yellow-800 p-3 rounded-full">
+                                        <i data-feather="clock" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-800">Radit Agiel</h3>
+                                        <p class="text-sm text-gray-600">XII RPL A - Kegiatan Outing Class</p>
+                                        <div class="mt-2 flex items-center space-x-2">
+                                            <span class="status-badge pending-badge">Menunggu</span>
+                                            <span class="text-xs text-gray-500">11 Agustus 2025</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 md:mt-0 flex space-x-2">
+                                    <button onclick="viewLetter('Radit Agiel')" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                                        <i data-feather="file-text" class="w-4 h-4 mr-1"></i>
+                                        Lihat Surat
+                                    </button>
+                                    <button onclick="handleAction('terima', this)" class="action-btn flex items-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-md hover:bg-green-700">
+                                        <i data-feather="check" class="w-4 h-4 mr-1"></i>
+                                        Terima
+                                    </button>
+                                    <button onclick="handleAction('tolak', this)" class="action-btn flex items-center px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-md hover:bg-red-700">
+                                        <i data-feather="x" class="w-4 h-4 mr-1"></i>
+                                        Tolak
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approved Dispen Section -->
+            <div id="approved-section" class="tab-content hidden">
+                <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm overflow-x-auto mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                            <i data-feather="check-circle" class="w-5 h-5 mr-2 text-green-500"></i>
+                            Disetujui
+                        </h2>
+                        <div class="relative">
+                            <input type="text" placeholder="Cari dispensasi..." class="pl-8 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <i data-feather="search" class="absolute left-3 top-2.5 text-gray-400 w-4 h-4"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Approved Dispen Card (Example) -->
+                        <div class="dispen-card approved-card bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                                <div class="flex items-start space-x-4">
+                                    <div class="bg-green-100 text-green-800 p-3 rounded-full">
+                                        <i data-feather="check-circle" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-800">Siti Aminah</h3>
+                                        <p class="text-sm text-gray-600">XI IPS 2 - Mengikuti Kompetisi Debat</p>
+                                        <div class="mt-2 flex items-center space-x-2">
+                                            <span class="status-badge approved-badge">Disetujui</span>
+                                            <span class="text-xs text-gray-500">9 Agustus 2025</span>
+                                            <span class="text-xs text-gray-500">Oleh: Richardo</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 md:mt-0 flex space-x-2">
+                                    <button onclick="viewLetter('Siti Aminah')" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                                        <i data-feather="file-text" class="w-4 h-4 mr-1"></i>
+                                        Lihat Surat
+                                    </button>
+                                    <button onclick="undoAction(this)" class="action-btn flex items-center px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded-md hover:bg-gray-700">
+                                        <i data-feather="rotate-ccw" class="w-4 h-4 mr-1"></i>
+                                        Batalkan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rejected Dispen Section -->
+            <div id="rejected-section" class="tab-content hidden">
+                <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm overflow-x-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-800 flex items-center">
+                            <i data-feather="x-circle" class="w-5 h-5 mr-2 text-red-500"></i>
+                            Ditolak
+                        </h2>
+                        <div class="relative">
+                            <input type="text" placeholder="Cari dispensasi..." class="pl-8 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            <i data-feather="search" class="absolute left-3 top-2.5 text-gray-400 w-4 h-4"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Rejected Dispen Card (Example) -->
+                        <div class="dispen-card rejected-card bg-white p-4 rounded-lg border border-gray-100 shadow-sm">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between">
+                                <div class="flex items-start space-x-4">
+                                    <div class="bg-red-100 text-red-800 p-3 rounded-full">
+                                        <i data-feather="x-circle" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold text-gray-800">Andi Pratama</h3>
+                                        <p class="text-sm text-gray-600">X TKJ 3 - Acara Keluarga</p>
+                                        <div class="mt-2 flex items-center space-x-2">
+                                            <span class="status-badge rejected-badge">Ditolak</span>
+                                            <span class="text-xs text-gray-500">5 Agustus 2025</span>
+                                            <span class="text-xs text-gray-500">Oleh: Richardo</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 md:mt-0 flex space-x-2">
+                                    <button onclick="viewLetter('Andi Pratama')" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                                        <i data-feather="file-text" class="w-4 h-4 mr-1"></i>
+                                        Lihat Surat
+                                    </button>
+                                    <button onclick="undoAction(this)" class="action-btn flex items-center px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded-md hover:bg-gray-700">
+                                        <i data-feather="rotate-ccw" class="w-4 h-4 mr-1"></i>
+                                        Batalkan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            feather.replace();
+
+            // Navigasi aktif
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const currentPath = window.location.pathname.split('/').pop() || 'dashboard_wakasiswa.html';
+
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('text-white', 'font-semibold', 'bg-green-500');
+                    link.classList.remove('text-gray-500', 'hover:bg-green-500', 'hover:text-white');
+                }
+            });
+
+            // Hamburger menu
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+            
+            // Tab functionality
+            const tabs = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active', 'border-green-500', 'text-gray-700'));
+                    tabs.forEach(t => t.classList.add('text-gray-500'));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add('active', 'border-green-500', 'text-gray-700');
+                    tab.classList.remove('text-gray-500');
+                    
+                    // Hide all tab contents
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    
+                    // Show the selected tab content
+                    const tabId = tab.id.replace('-tab', '-section');
+                    document.getElementById(tabId).classList.remove('hidden');
+                });
+            });
+        });
+        
+        function redirectToIndex() {
+            window.location.href = 'index.html';
+        }
+        
+        function viewLetter(studentName) {
+            alert(`Menampilkan surat dispensasi untuk ${studentName}. (Dalam aplikasi nyata, ini akan menampilkan dokumen)`);
+        }
+
+        // Fungsi untuk menangani aksi (terima/tolak)
+        function handleAction(action, buttonElement) {
+            const card = buttonElement.closest('.dispen-card');
+            const studentName = card.querySelector('h3').textContent;
+            const studentClass = card.querySelector('p').textContent.split(' - ')[0];
+            const reason = card.querySelector('p').textContent.split(' - ')[1];
+            const date = card.querySelector('.text-xs.text-gray-500').textContent;
+            
+            // Remove the card from pending section
+            card.remove();
+            
+            // Create new card for approved/rejected section
+            const newCard = createDispenCard({
+                name: studentName,
+                class: studentClass,
+                reason: reason,
+                date: date,
+                status: action === 'terima' ? 'approved' : 'rejected',
+                approvedBy: 'Richardo'
+            });
+            
+            // Add to appropriate section
+            if (action === 'terima') {
+                document.querySelector('#approved-section .space-y-4').prepend(newCard);
+                showToast('success', `Dispen ${studentName} berhasil disetujui!`);
+            } else {
+                document.querySelector('#rejected-section .space-y-4').prepend(newCard);
+                showToast('error', `Dispen ${studentName} berhasil ditolak!`);
+            }
+        }
+        
+        function undoAction(buttonElement) {
+            const card = buttonElement.closest('.dispen-card');
+            const studentName = card.querySelector('h3').textContent;
+            const studentClass = card.querySelector('p').textContent.split(' - ')[0];
+            const reason = card.querySelector('p').textContent.split(' - ')[1];
+            const date = card.querySelectorAll('.text-xs.text-gray-500')[0].textContent;
+            
+            // Remove the card from current section
+            card.remove();
+            
+            // Create new pending card
+            const newCard = createDispenCard({
+                name: studentName,
+                class: studentClass,
+                reason: reason,
+                date: date,
+                status: 'pending'
+            });
+            
+            // Add to pending section
+            document.querySelector('#pending-section .space-y-4').prepend(newCard);
+            showToast('info', `Dispen ${studentName} dikembalikan ke status menunggu!`);
+        }
+        
+        function createDispenCard(data) {
+            const card = document.createElement('div');
+            card.className = `dispen-card ${data.status}-card bg-white p-4 rounded-lg border border-gray-100 shadow-sm`;
+            
+            let statusBadge = '';
+            let icon = '';
+            let buttons = '';
+            
+            if (data.status === 'pending') {
+                statusBadge = '<span class="status-badge pending-badge">Menunggu</span>';
+                icon = '<i data-feather="clock" class="w-5 h-5"></i>';
+                buttons = `
+                    <button onclick="viewLetter('${data.name}')" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                        <i data-feather="file-text" class="w-4 h-4 mr-1"></i>
+                        Lihat Surat
+                    </button>
+                    <button onclick="handleAction('terima', this)" class="action-btn flex items-center px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-md hover:bg-green-700">
+                        <i data-feather="check" class="w-4 h-4 mr-1"></i>
+                        Terima
+                    </button>
+                    <button onclick="handleAction('tolak', this)" class="action-btn flex items-center px-3 py-1.5 bg-red-600 text-white text-xs font-medium rounded-md hover:bg-red-700">
+                        <i data-feather="x" class="w-4 h-4 mr-1"></i>
+                        Tolak
+                    </button>
+                `;
+            } else if (data.status === 'approved') {
+                statusBadge = '<span class="status-badge approved-badge">Disetujui</span>';
+                icon = '<i data-feather="check-circle" class="w-5 h-5"></i>';
+                buttons = `
+                    <button onclick="viewLetter('${data.name}')" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                        <i data-feather="file-text" class="w-4 h-4 mr-1"></i>
+                        Lihat Surat
+                    </button>
+                    <button onclick="undoAction(this)" class="action-btn flex items-center px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded-md hover:bg-gray-700">
+                        <i data-feather="rotate-ccw" class="w-4 h-4 mr-1"></i>
+                        Batalkan
+                    </button>
+                `;
+            } else {
+                statusBadge = '<span class="status-badge rejected-badge">Ditolak</span>';
+                icon = '<i data-feather="x-circle" class="w-5 h-5"></i>';
+                buttons = `
+                    <button onclick="viewLetter('${data.name}')" class="action-btn flex items-center px-3 py-1.5 border border-gray-300 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50">
+                        <i data-feather="file-text" class="w-4 h-4 mr-1"></i>
+                        Lihat Surat
+                    </button>
+                    <button onclick="undoAction(this)" class="action-btn flex items-center px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded-md hover:bg-gray-700">
+                        <i data-feather="rotate-ccw" class="w-4 h-4 mr-1"></i>
+                        Batalkan
+                    </button>
+                `;
+            }
+            
+            let approvedBy = '';
+            if (data.approvedBy) {
+                approvedBy = `<span class="text-xs text-gray-500">Oleh: ${data.approvedBy}</span>`;
+            }
+            
+            card.innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between">
+                    <div class="flex items-start space-x-4">
+                        <div class="bg-${data.status === 'pending' ? 'yellow' : data.status === 'approved' ? 'green' : 'red'}-100 text-${data.status === 'pending' ? 'yellow' : data.status === 'approved' ? 'green' : 'red'}-800 p-3 rounded-full">
+                            ${icon}
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">${data.name}</h3>
+                            <p class="text-sm text-gray-600">${data.class} - ${data.reason}</p>
+                            <div class="mt-2 flex items-center space-x-2">
+                                ${statusBadge}
+                                <span class="text-xs text-gray-500">${data.date}</span>
+                                ${approvedBy}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 md:mt-0 flex space-x-2">
+                        ${buttons}
+                    </div>
+                </div>
+            `;
+            
+            // Replace feather icons
+            setTimeout(() => {
+                feather.replace();
+            }, 10);
+            
+            return card;
+        }
+        
+        function showToast(type, message) {
+            // In a real app, you would use a proper toast library
+            alert(message);
+        }
+    </script>
+</body>
+
+</html>

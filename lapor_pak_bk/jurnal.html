@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Absensi - Teacher Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .active-indicator {
+            transition: left 300ms, width 300ms;
+        }
+
+        .nav-link-active {
+            color: white !important;
+            font-weight: 600;
+        }
+
+        .status-button {
+            width: 32px;
+            height: 32px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            margin: auto;
+        }
+
+        .status-masuk {
+            background-color: #10B981;
+            color: white;
+        }
+
+        .status-izin {
+            background-color: #FBBF24;
+            color: white;
+        }
+
+        .status-alpha {
+            background-color: #EF4444;
+            color: white;
+        }
+
+        .icon {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            min-width: 160px;
+            z-index: 50;
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .show-dropdown {
+            display: block;
+            animation: fadeIn 0.2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .table-row-hover:hover {
+            background-color: #f9fafb;
+        }
+
+        .attendance-card {
+            transition: all 0.2s ease;
+        }
+
+        .attendance-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <div class="min-h-screen flex flex-col">
+
+        <nav class="flex items-center justify-between px-6 py-3 bg-white shadow-md">
+            <div class="flex items-center space-x-6">
+                <img src="smk.png" alt="Logo" width="50px" height="50px">
+
+                <button id="hamburger-btn" class="lg:hidden text-gray-500 hover:text-gray-900 focus:outline-none"
+                    aria-label="Toggle navigation menu">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+
+                <div id="nav-menu"
+                    class="absolute lg:relative top-full left-0 right-0 lg:flex lg:items-center lg:space-x-6 bg-white lg:bg-transparent shadow-md lg:shadow-none p-4 lg:p-0 hidden flex-col lg:flex-row space-y-4 lg:space-y-0">
+                    <span id="active-indicator"
+                        class="hidden lg:block absolute h-full bg-green-500 rounded-2xl active-indicator z-10"></span>
+                    <a href="index.html" id="dashboard-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17 20h-1a1 1 0 01-1-1v-2.062a4.375 4.375 0 00-3.5-4.228M20 8a3 3 0 11-6 0 3 3 0 016 0zM4 17V6a2 2 0 012-2h12a2 2 0 012 2v11m-10-10a3 3 0 10-6 0 3 3 0 006 0zM4 21v-1a4 4 0 014-4h8a4 4 0 014 4v1m-4-10a4 4 0 00-4 4v2" />
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="konseling.html" id="wali-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Konseling</span>
+                    </a>
+                    <a href="jurnal.html" id="attendance-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        <span>Jurnal Absensi</span>
+                    </a>
+                    <a href="laporan.html" id="reports-btn"
+                        class="relative flex items-center space-x-2 text-gray-500 hover:text-gray-900 transition-colors duration-300 rounded-2xl py-2 px-4 z-20">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        <span>Laporan</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6">
+                <div class="relative">
+                    <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-2xl bg-red-500 ring-2 ring-white"></span>
+                </div>
+                <div id="profile-trigger" class="relative">
+                    <div class="flex items-center space-x-2 cursor-pointer border-2 border-gray-300 p-1 rounded-2xl hover:border-gray-400 transition-colors">
+                        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=Richardo" alt="Teacher"
+                            class="rounded-2xl h-10 w-10">
+                        <div>
+                            <div class="text-sm font-semibold text-gray-800">Budi Santoso</div>
+                            <div class="text-xs text-gray-500">BK Officer</div>
+                        </div>
+                        <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    
+                    <div id="profile-dropdown" class="dropdown-content mt-2 py-2 w-48">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center space-x-2">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            <span>Profil Saya</span>
+                        </a>
+                        <div class="border-t border-gray-200 my-1"></div>
+                        <a href="login.html" id="logout-btn" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100 flex items-center space-x-2">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            <span>Keluar</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="p-4 md:p-8 flex-1 overflow-y-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Jurnal Absensi</h1>
+                    <p class="text-sm text-gray-500 mt-1">Kelola dan pantau kehadiran siswa dengan mudah</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <input type="text" placeholder="Cari siswa..." class="pl-10 pr-4 py-2 rounded-2xl border-gray-300 focus:border-blue-500 focus:ring-blue-500 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="attendance-card bg-white p-5 rounded-2xl shadow-sm border-l-4 border-green-500">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-500">Hadir Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">24 Siswa</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 80%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">80% dari total kelas</p>
+                    </div>
+                </div>
+                
+                <div class="attendance-card bg-white p-5 rounded-2xl shadow-sm border-l-4 border-yellow-500">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-500">Izin Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">3 Siswa</p>
+                        </div>
+                        <div class="bg-yellow-100 p-3 rounded-full">
+                            <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 10%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">10% dari total kelas</p>
+                    </div>
+                </div>
+                
+                <div class="attendance-card bg-white p-5 rounded-2xl shadow-sm border-l-4 border-red-500">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-500">Alfa Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">3 Siswa</p>
+                        </div>
+                        <div class="bg-red-100 p-3 rounded-full">
+                            <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-red-500 h-2 rounded-full" style="width: 10%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">10% dari total kelas</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl shadow-sm">
+                <div class="flex flex-col md:flex-row items-center justify-between mb-6 space-y-4 md:space-y-0">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-800">Jurnal Absensi Kelas <span id="class-name" class="text-blue-600">X RPL A</span></h2>
+                        <p class="text-sm text-gray-500 mt-1">Minggu ini (5 - 11 Agustus 2025)</p>
+                    </div>
+                    <div
+                        class="flex flex-col md:flex-row items-center space-y-4 md:space-x-4 md:space-y-0 w-full md:w-auto">
+                        <div class="relative w-full md:w-48">
+                            <select id="class-select"
+                                class="block w-full rounded-2xl border-gray-300 shadow-sm pr-10 pl-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="XRPLA">X RPL A</option>
+                                <option value="XRPLB">X RPL B</option>
+                                <option value="XRPLC">X RPL C</option>
+                                <option value="XIRPLA">XI RPL A</option>
+                                <option value="XIRPLB">XI RPL B</option>
+                                <option value="XIIRPLA">XII RPL A</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="relative w-full md:w-48">
+                            <select
+                                class="block w-full rounded-2xl border-gray-300 shadow-sm pr-10 pl-4 py-2 text-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option>Minggu Ini</option>
+                                <option>Minggu Lalu</option>
+                                <option>Bulan Ini</option>
+                                <option>Semester Ini</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    No.
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Nama Siswa
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Senin
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Selasa
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Rabu
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Kamis
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Jumat
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Keterangan
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table-body" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-between items-center mt-6 gap-4">
+                    <div class="text-sm text-gray-500">
+                        Menampilkan <span class="font-medium">1-10</span> dari <span class="font-medium">30</span> siswa
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="bg-white border border-gray-300 text-gray-700 py-2 px-4 rounded-2xl font-medium hover:bg-gray-50 transition-colors text-sm">
+                            Sebelumnya
+                        </button>
+                        <button class="bg-blue-500 text-white py-2 px-4 rounded-2xl font-medium hover:bg-blue-600 transition-colors text-sm">
+                            Selanjutnya
+                        </button>
+                        <button class="bg-red-500 text-white py-2 px-6 rounded-2xl font-medium hover:bg-red-600 transition-colors text-sm flex items-center space-x-1">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span>Download</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // ===================================
+            // Fungsionalitas Navigasi
+            // ===================================
+            const navLinks = document.querySelectorAll('#nav-menu a');
+            const activeIndicator = document.getElementById('active-indicator');
+            const navMenu = document.getElementById('nav-menu');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const profileTrigger = document.getElementById('profile-trigger');
+            const profileDropdown = document.getElementById('profile-dropdown');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            // Fungsi untuk memindahkan indikator aktif di navigasi
+            function moveIndicator(targetElement) {
+                if (!targetElement || window.innerWidth < 1024) return;
+                const menuRect = navMenu.getBoundingClientRect();
+                const targetRect = targetElement.getBoundingClientRect();
+                const newLeft = targetRect.left - menuRect.left;
+                const newWidth = targetRect.width;
+                activeIndicator.style.left = newLeft + 'px';
+                activeIndicator.style.width = newWidth + 'px';
+            }
+
+            // Fungsi untuk mengatur link yang aktif
+            function setActive(targetElement) {
+                navLinks.forEach(link => {
+                    link.classList.remove('nav-link-active');
+                    link.classList.add('text-gray-500', 'hover:text-gray-900');
+                });
+                if (targetElement) {
+                    targetElement.classList.add('nav-link-active');
+                    targetElement.classList.remove('text-gray-500', 'hover:text-gray-900');
+                }
+            }
+
+            // Atur status awal saat halaman dimuat
+            const initialActiveButton = document.getElementById('attendance-btn');
+            if (initialActiveButton) {
+                if (window.innerWidth >= 1024) {
+                    moveIndicator(initialActiveButton);
+                }
+                setActive(initialActiveButton);
+            }
+
+            // Tambahkan event listener untuk setiap link navigasi
+            navLinks.forEach(link => {
+                link.addEventListener('click', function (event) {
+                    if (this.id === 'attendance-btn') {
+                        event.preventDefault();
+                    }
+
+                    if (window.innerWidth >= 1024) {
+                        moveIndicator(this);
+                        setActive(this);
+                    }
+
+                    if (window.innerWidth < 1024) {
+                        navMenu.classList.add('hidden');
+                        setActive(this);
+                    }
+                    if (this.href && this.id !== 'attendance-btn') {
+                        window.location.href = this.href;
+                    }
+                });
+            });
+
+            // Event listener untuk tombol hamburger
+            hamburgerBtn.addEventListener('click', function () {
+                navMenu.classList.toggle('hidden');
+            });
+
+            // Profile dropdown functionality
+            profileTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show-dropdown');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                profileDropdown.classList.remove('show-dropdown');
+            });
+
+            // Logout functionality
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                // Here you would typically redirect to logout page or clear session
+                    alert('Anda telah keluar dari sistem');
+                    window.location.href = 'login.html';
+            });
+
+            // Event listener untuk resize window
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) {
+                    navMenu.classList.remove('hidden');
+                    const currentActiveButton = document.querySelector('#nav-menu a.nav-link-active');
+                    if (currentActiveButton) {
+                        moveIndicator(currentActiveButton);
+                    }
+                } else {
+                    navMenu.classList.add('hidden');
+                }
+            });
+
+            // ===================================
+            // Fungsionalitas Jurnal Absensi
+            // ===================================
+            const classSelect = document.getElementById('class-select');
+            const classNameDisplay = document.getElementById('class-name');
+            const attendanceTableBody = document.getElementById('attendance-table-body');
+
+            // Data dummy siswa
+            const studentsData = {
+                'XRPLA': ['Ahmad Fauzi', 'Budi Santoso', 'Citra Dewi', 'Doni Prasetyo', 'Eka Susanti', 'Fajar Nugroho', 'Gita Permata', 'Hadi Wijaya', 'Indra Kusuma', 'Joko Susilo'],
+                'XRPLB': ['Ferry Nugroho', 'Gilang Ramadhan', 'Hani Puspita', 'Indah Lestari', 'Joko Susilo', 'Kiki Amalia', 'Lukman Hakim', 'Maya Sari', 'Nurul Huda', 'Oki Setiawan'],
+                'XRPLC': ['Kurniawan Adi', 'Lina Agustina', 'Maya Sari', 'Novi Rahayu', 'Omar Syarief', 'Putri Ayu', 'Rahmat Hidayat', 'Siti Fatimah', 'Toni Wijaya', 'Umi Kulsum'],
+                'XIRPLA': ['Puspita Sari', 'Rahmat Hidayat', 'Siti Fatimah', 'Toni Wijaya', 'Umi Kulsum', 'Vina Mardiana', 'Wahyu Pratama', 'Yanti Sulastri', 'Zainal Arifin', 'Rizky Fadillah'],
+                'XIRPLB': ['Vina Mardiana', 'Wahyu Pratama', 'Yanti Sulastri', 'Zainal Arifin', 'Rizky Fadillah', 'Siti Rahma', 'Taufik Hidayat', 'Ujang Supriatna', 'Wulan Dari', 'Yoga Pratama'],
+                'XIIRPLA': ['Fahmi Setiawan', 'Lia Rahmawati', 'Miko Adiputra', 'Nadia Putri', 'Rifqi Akbar', 'Salsa Bila', 'Teguh Santoso', 'Umar Said', 'Winda Puspita', 'Yuda Pratama']
+            };
+
+            // Status dan ikon kehadiran
+            const attendanceStates = ['masuk', 'izin', 'alpha'];
+            const attendanceIcons = {
+                masuk: '<svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>',
+                izin: '<svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>',
+                alpha: '<svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>'
+            };
+
+            // Fungsi untuk memperbarui status kehadiran
+            function updateAttendanceStatus(button) {
+                let currentStatus = button.dataset.status;
+                let nextStatusIndex = (attendanceStates.indexOf(currentStatus) + 1) % attendanceStates.length;
+                let nextStatus = attendanceStates[nextStatusIndex];
+
+                button.dataset.status = nextStatus;
+                button.className = `status-button status-${nextStatus}`;
+                button.innerHTML = attendanceIcons[nextStatus];
+
+                // Menambahkan `aria-label` untuk aksesibilitas
+                const statusLabel = { masuk: 'Hadir', izin: 'Izin', alpha: 'Alfa' };
+                button.setAttribute('aria-label', `Status: ${statusLabel[nextStatus]}`);
+            }
+
+            // Fungsi untuk membuat tabel absensi berdasarkan kelas
+            function renderAttendanceTable(classId) {
+                const students = studentsData[classId] || [];
+                attendanceTableBody.innerHTML = '';
+                
+                // Generate random attendance data for each student
+                students.forEach((student, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'table-row-hover';
+                    
+                    let attendanceCells = '';
+                    for (let i = 0; i < 5; i++) {
+                        // Randomly select an attendance status
+                        const randomStatus = attendanceStates[Math.floor(Math.random() * attendanceStates.length)];
+                        attendanceCells += `
+                            <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                                <div class="status-button status-${randomStatus}" data-status="${randomStatus}" aria-label="Status: ${randomStatus}">
+                                    ${attendanceIcons[randomStatus]}
+                                </div>
+                            </td>
+                        `;
+                    }
+                    
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student}</td>
+                        ${attendanceCells}
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <input type="text" placeholder="Keterangan" class="w-full rounded-md border-gray-300 text-xs p-2 focus:border-blue-500 focus:ring-blue-500">
+                        </td>
+                    `;
+                    attendanceTableBody.appendChild(row);
+                });
+
+                // Tambahkan event listener ke tombol status baru
+                document.querySelectorAll('.status-button').forEach(button => {
+                    button.addEventListener('click', () => updateAttendanceStatus(button));
+                });
+            }
+
+            // Event listener untuk perubahan dropdown kelas
+            classSelect.addEventListener('change', (event) => {
+                const selectedClassId = event.target.value;
+                classNameDisplay.textContent = event.target.options[event.target.selectedIndex].text;
+                renderAttendanceTable(selectedClassId);
+            });
+
+            // Panggil fungsi untuk merender tabel awal
+            renderAttendanceTable(classSelect.value);
+        });
+    </script>
+</body>
+
+</html>
